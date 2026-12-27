@@ -1,5 +1,7 @@
 # Architecture
 
+![Schéma dessiné à la main : du cluster kind à l'alerte Wazuh et à Streamlit](schemas/pipeline.svg)
+
 Architecture conteneurisée, orientée services. Les services partagent Wazuh comme stockage des événements.
 
 ```mermaid

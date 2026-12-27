@@ -9,7 +9,7 @@ import time
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 FEATURES_PY = os.path.join(FOLDER, "..", "..", "common", "features.py")
-SIZES = [10_000, 50_000, 100_000]
+SIZES = [10_000, 25_000, 50_000]
 RUNS = 30
 STUDENT_95_29_DF = 2.045
 
@@ -38,13 +38,15 @@ def main():
             check=True,
         )
         commands = {
-            "Rust": ["features", events, rbac, "/tmp/rust.csv"],
+            "C++": ["features-cpp", events, rbac, "/tmp/cpp.csv"],
+            "Rust": ["features-rs", events, rbac, "/tmp/rust.csv"],
             "Python": [sys.executable, FEATURES_PY, events, rbac, "/tmp/python.csv"],
         }
         for command in commands.values():
             run(command)
-        if not filecmp.cmp("/tmp/rust.csv", "/tmp/python.csv", shallow=False):
-            sys.exit("les deux versions donnent des résultats différents")
+        for output in ("/tmp/cpp.csv", "/tmp/rust.csv"):
+            if not filecmp.cmp(output, "/tmp/python.csv", shallow=False):
+                sys.exit("les versions donnent des résultats différents")
 
         measures = {name: [] for name in commands}
         for number in range(1, RUNS + 1):

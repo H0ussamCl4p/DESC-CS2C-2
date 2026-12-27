@@ -4,6 +4,8 @@ Responsable : P5. Tâche : T10.
 
 Programme en ligne de commande utilisé par `ml-pipeline` et `detector`. Il calcule `features.csv` comme défini dans [FORMATS.md](../../contracts/FORMATS.md).
 
+![Six requêtes d'un compte pendant une minute deviennent une ligne de douze variables](../../docs/schemas/fenetre.svg)
+
 ## Utilisation
 
 Depuis la racine du dépôt :
@@ -44,7 +46,7 @@ La construction de l'image lance aussi le test sur l'exemple vérifié à la mai
 
 Breck et al. recommandent que les variables aient les mêmes valeurs à l'entraînement et en service, car deux codes différents finissent souvent par diverger ([référence 2](../../docs/references.md)). Ici, le même programme sert aux deux.
 
-Sur 100 000 événements, il prend 0,39 s, contre 2,65 s en Python. Les deux tiennent le délai d'une minute. Voir [le protocole et les limites](bench/README.md).
+Sur 50 000 événements, il prend 0,21 s, contre 0,17 s en C++ et 1,34 s en Python. Les trois tiennent le délai d'une minute. Voir [le protocole, les limites et le choix de Rust](bench/README.md).
 
 ## Tests
 
