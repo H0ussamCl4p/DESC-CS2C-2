@@ -106,21 +106,26 @@ def read_alerts(client, start, end, margin, rule_ids):
         }}},
     ]}}
     alerts = []
+    unreadable = 0
     for document in client.search("wazuh-alerts-*", query):
         event = to_audit_event(document)
-        if not event:
+        try:
+            received = event["requestReceivedTimestamp"]
+            username = event["user"]["username"]
+            moment = parse_time(received)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            unreadable += 1
             continue
-        received = event.get("requestReceivedTimestamp", "")
-        username = (event.get("user") or {}).get("username", "")
-        if not received or not username.startswith(PREFIX):
-            continue
-        if not start <= parse_time(received) < end:
+        if not username.startswith(PREFIX) or not start <= moment < end:
             continue
         alerts.append({
             "window_id": f"{username.removeprefix(PREFIX)}:{received[:16]}:00Z",
             "audit_id": event["auditID"],
             "rule_id": document["rule"]["id"],
         })
+    if unreadable:
+        print(f"ATTENTION : {unreadable} alerte(s) illisible(s) ignorée(s). "
+              "baseline_hit peut être faux.", file=sys.stderr)
     return alerts
 
 

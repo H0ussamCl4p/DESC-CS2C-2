@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import sys
 import unittest
@@ -63,6 +65,20 @@ class ExtractTest(unittest.TestCase):
         client = extract.WazuhIndexer(session=Session())
         found = list(extract.read_wazuh(client, "i", START, END, timedelta(minutes=1)))
         self.assertEqual([e["auditID"] for e in found], ["a", "b"])
+
+    def test_unreadable_alerts_are_reported(self):
+        good = {"data": event("a", "2026-12-28T01:01:00Z"), "rule": {"id": "100101"}}
+        bad = {"full_log": "illisible", "rule": {"id": "100101"}}
+
+        class Client:
+            def search(self, index, query):
+                return [good, bad]
+
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output):
+            alerts = extract.read_alerts(Client(), START, END, timedelta(minutes=1), ["100101"])
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("1 alerte(s) illisible(s)", output.getvalue())
 
     def test_rbac(self):
         accounts = [{"metadata": {"namespace": "shop", "name": "cart-sa"}}]
