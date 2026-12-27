@@ -1,7 +1,81 @@
-# Application Streamlit
+# DESC, application Streamlit
+
+DESC signifie Détection des Événements de Sécurité Cloud, le titre du sujet.
 
 Responsable : P5. Tâches : T8, T26.
 
 Compare les deux configurations, affiche des exemples d'alertes et montre l'effet du seuil.
 
-La maquette sur données fictives doit porter la mention « données fictives ».
+| Page | État |
+|---|---|
+| Accueil | faite |
+| Comparaison | faite, sur données fictives |
+| Alertes | faite, sur données fictives ; lecture directe de Wazuh à venir (T26) |
+| Seuils | faite, sur données fictives |
+| Modèle | faite, sur données fictives |
+
+## Lancer
+
+Depuis la racine du dépôt, après l'installation décrite dans le README principal :
+
+```powershell
+streamlit run services/comparison-app/src/app.py
+```
+
+L'application s'ouvre sur http://localhost:8501 et n'est pas accessible depuis le réseau.
+
+## Données
+
+Le dossier `demo/` contient des données fictives, créées par `demo/generate.py`. La page affiche alors « Données fictives : maquette ».
+
+Pour un autre dossier, définir la variable `COMPARISON_DATA`. Il doit contenir :
+
+| Fichier | Contenu |
+|---|---|
+| `labels.csv` | fenêtres de test, format 2 de `contracts/FORMATS.md` |
+| `predictions.jsonl` | mêmes fenêtres, format 4 |
+| `thresholds.json` | `low`, `high`, `target_error` et `fictional` |
+| `evidence.jsonl` | par fenêtre : `window_id`, `rules` (R1 à R4) et `events` (`time`, `verb`, `resource`, `namespace`, `name`, `code`) |
+| `model.json` | découpage des données, modèles comparés, effet des droits RBAC, taille du calibrage et `fictional` |
+
+`thresholds.json`, `evidence.jsonl` et `model.json` sont des propositions : P4 doit les valider avant leur ajout aux formats communs. Les deux derniers sont facultatifs : sans eux, la page concernée affiche le reste.
+
+La mention « Données fictives » disparaît seulement si `fictional` vaut `false` dans `thresholds.json` et dans `model.json`.
+
+## Code
+
+| Fichier de `src/` | Rôle |
+|---|---|
+| `app.py` | démarrage, navigation et lecture des données |
+| `home.py`, `compare.py`, `alerts.py`, `thresholds.py`, `model.py` | une page par fichier |
+| `chat.py`, `assistant.py` | fenêtre de Pandoc, reconnaissance des questions |
+| `comparison.py` | calculs, sans Streamlit |
+| `ui.py`, `style.css` | éléments partagés et apparence |
+
+## Calculs
+
+- Une fenêtre compte une seule fois, même avec plusieurs alertes.
+- Règles Wazuh : alerte si `baseline_hit` vaut `"true"`. Wazuh + ML : alerte si `decision` vaut `alert`.
+- Précision : attaques détectées / alertes. Rappel : attaques détectées / attaques.
+- La page n'affiche pas les codes du cahier des charges. « Attaques connues » : A1 à A3 et L1 à L5. « Attaque nouvelle » : A4, absent de l'entraînement. Cette vue ne contient que des attaques, donc la précision et les fausses alertes sont sans objet.
+- Page Seuils : note au-dessus de la limite haute, alerte ; entre les deux, la règle Wazuh décide ; en dessous, pas d'alerte. Si la limite basse dépasse la haute, leur milieu devient la limite unique. P4 doit appliquer la même règle.
+- La page refuse les fichiers dont les fenêtres sont différentes ou en double.
+
+## Mise en page
+
+`style.css` est écrit pour le téléphone d'abord. Les blocs `min-width` ajoutent ensuite des colonnes à 560 px, le menu latéral à 900 px et quatre étapes par ligne à 1100 px. Sur téléphone et tablette, la navigation est une barre en bas de l'écran.
+
+## Assistant
+
+Pandoc, moitié panda, moitié cadenas, ouvre l'assistant en bas à droite. Il s'ouvre seulement au clic. Ses dessins, `src/pandoc.svg` et `src/pandoc-face.svg`, sont originaux. Il n'a pas de lien avec le logiciel libre Pandoc, qui convertit des documents.
+
+L'assistant reconnaît le sujet d'une question (TF-IDF et similarité cosinus, avec scikit-learn), puis affiche une réponse écrite par l'équipe avec les chiffres de la page. Ce n'est pas une IA générative : il n'invente pas de réponse, n'a pas besoin de clé et n'envoie pas la question sur internet.
+
+Il peut se tromper de sujet. Si la question est trop éloignée des sujets connus, il répond qu'il ne sait pas.
+
+- Sujets et exemples de questions : `src/assistant.py`.
+- Réponses : fonction `answer` dans `src/chat.py`.
+
+## Tests
+
+`tests/test_comparison.py` contient un exemple compté à la main. `tests/test_pages.py` ouvre chaque page, change les filtres et les limites, et vérifie que le journal fictif correspond aux règles. `tests/test_assistant.py` vérifie des questions avec fautes, des questions hors sujet et toutes les réponses.

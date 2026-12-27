@@ -1,0 +1,20 @@
+[server]
+address = "localhost"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#0f0f0e"
+backgroundColor = "#f8f8f6"
+secondaryBackgroundColor = "#ebeae6"
+textColor = "#0f0f0e"
+borderColor = "#e6e5e1"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap, 'Segoe UI', sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#f8f8f6"

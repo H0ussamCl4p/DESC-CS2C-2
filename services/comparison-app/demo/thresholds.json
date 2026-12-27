@@ -1,0 +1,6 @@
+{
+  "fictional": true,
+  "low": 0.22,
+  "high": 0.71,
+  "target_error": 0.05
+}
