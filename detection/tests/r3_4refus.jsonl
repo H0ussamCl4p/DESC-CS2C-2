@@ -1,0 +1,4 @@
+{"apiVersion":"audit.k8s.io/v1","stage":"ResponseComplete","verb":"get","user":{"username":"system:serviceaccount:shop:cart-sa"},"objectRef":{"resource":"secrets","namespace":"shop","name":"admin-key"},"responseStatus":{"code":403}}
+{"apiVersion":"audit.k8s.io/v1","stage":"ResponseComplete","verb":"get","user":{"username":"system:serviceaccount:shop:cart-sa"},"objectRef":{"resource":"secrets","namespace":"shop","name":"admin-key"},"responseStatus":{"code":403}}
+{"apiVersion":"audit.k8s.io/v1","stage":"ResponseComplete","verb":"get","user":{"username":"system:serviceaccount:shop:cart-sa"},"objectRef":{"resource":"secrets","namespace":"shop","name":"admin-key"},"responseStatus":{"code":403}}
+{"apiVersion":"audit.k8s.io/v1","stage":"ResponseComplete","verb":"get","user":{"username":"system:serviceaccount:shop:cart-sa"},"objectRef":{"resource":"secrets","namespace":"shop","name":"admin-key"},"responseStatus":{"code":403}}
