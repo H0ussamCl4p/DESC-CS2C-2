@@ -6,6 +6,7 @@ import comparison
 from ui import decimal, facts, heading
 
 PAGE_SIZE = 8
+JOURNAL_SIZE = 20
 OUTCOMES = {
     "gain": ("Attaque repérée grâce au ML", "Attaques gagnées", "Mieux"),
     "avoided": ("Fausse alerte évitée par le ML", "Fausses alertes évitées", "Mieux"),
@@ -20,20 +21,71 @@ SAME = {
 }
 RULES = {"R1": "liste de Secrets", "R2": "lecture hors de son espace", "R3": "trop de refus", "R4": "trop de lectures"}
 ZONES = {"suspicious": "Suspect", "uncertain": "Hésite", "benign": "Normal"}
-VERBS = {"get": "Lit", "list": "Liste", "update": "Modifie", "create": "Crée", "delete": "Supprime", "watch": "Surveille"}
+VERBS = {"get": "Lit", "list": "Liste", "update": "Modifie", "create": "Crée", "delete": "Supprime", "watch": "Surveille", "patch": "Modifie", "deletecollection": "Supprime"}
+RESOURCES = {
+    "secrets": ("un", "Secret", "Secrets"),
+    "configmaps": ("une", "ConfigMap", "ConfigMaps"),
+    "pods": ("un", "pod", "pods"),
+    "services": ("un", "service", "services"),
+    "deployments": ("un", "déploiement", "déploiements"),
+    "jobs": ("une", "tâche", "tâches"),
+    "cronjobs": ("une", "tâche planifiée", "tâches planifiées"),
+    "namespaces": ("un", "espace", "espaces"),
+    "nodes": ("un", "nœud", "nœuds"),
+    "events": ("un", "événement", "événements"),
+    "serviceaccounts": ("un", "compte de service", "comptes de service"),
+    "roles": ("un", "rôle", "rôles"),
+    "rolebindings": ("une", "attribution de rôle", "attributions de rôle"),
+}
 DIFFERENT = "Toutes les différences"
 ALL = "Toutes les minutes"
 
 
+def find_target(event):
+    resource, namespace, name = event["resource"], event["namespace"], event["name"]
+    article, one, many = RESOURCES.get(resource, ("une", f"ressource {resource}", f"ressources {resource}"))
+    if name:
+        path = f"{namespace}/{name}" if namespace and resource != "namespaces" else name
+        if resource == "secrets":
+            return path
+        the = "l'" if one[0] in "aeéo" else "le " if article == "un" else "la "
+        return f"{the}{one} {path}"
+    if event["verb"] == "create":
+        return f"{article} {one} dans l'espace {namespace}" if namespace else f"{article} {one}"
+    return f"les {many} de l'espace {namespace}" if namespace else f"les {many} de tout le cluster"
+
+
+def find_result(code):
+    if code == 403:
+        return "refusé"
+    if code == 404:
+        return "introuvable"
+    if 200 <= code < 300:
+        return "accepté"
+    return f"code {code}" if code else "sans code"
+
+
 def describe(event):
+    verb = event["verb"]
+    action = VERBS.get(verb, f"Action {verb} sur")
     if event["resource"].startswith("selfsubject"):
         text = "Vérifie ses droits"
-    elif event["name"]:
-        text = f"{VERBS.get(event['verb'], event['verb'])} {event['namespace']}/{event['name']}"
+    elif event["resource"]:
+        text = f"{action} {find_target(event)}"
     else:
-        place = f"de l'espace {event['namespace']}" if event["namespace"] else "de tout le cluster"
-        text = f"{VERBS.get(event['verb'], event['verb'])} les Secrets {place}"
-    return f"<li><time>{escape(event['time'][11:19])}</time><span>{escape(text)}</span><b>{'refusé' if event['code'] == 403 else 'accepté'}</b></li>"
+        text = f"{action} une adresse de l'API"
+    return f"<li><time>{escape(event['time'][11:19])}</time><span>{escape(text)}</span><b>{escape(find_result(event['code']))}</b></li>"
+
+
+def journal(events):
+    important = [i for i, event in enumerate(events) if event["resource"] == "secrets" or event["code"] == 403]
+    others = [i for i, event in enumerate(events) if event["resource"] != "secrets" and event["code"] != 403]
+    shown = sorted((important + others)[:JOURNAL_SIZE])
+    hidden = len(events) - len(shown)
+    text = f'<ul class="journal">{"".join(describe(events[i]) for i in shown)}</ul>'
+    if hidden:
+        text += f'<p class="note">{hidden} {"autres requêtes non affichées" if hidden > 1 else "autre requête non affichée"}.</p>'
+    return text
 
 
 def row(window, evidence, opened):
@@ -42,7 +94,7 @@ def row(window, evidence, opened):
     badge = f'<i class="badge {effect}">{OUTCOMES[effect][2]}</i>' if effect in OUTCOMES else ""
     namespace, account, start = window.window_id.split(":", 2)
     proof = evidence.get(window.window_id)
-    names = ", ".join(RULES.get(rule, rule) for rule in proof["rules"]) if proof else ""
+    names = escape(", ".join(RULES.get(rule, rule) for rule in proof["rules"])) if proof else ""
     rules = f"Alerte{' : ' + names if names else ''}" if window.rules else "Aucune alerte"
     decision = ("Alerte" if window.ml else "Aucune alerte") + (", à vérifier" if window.zone == "uncertain" else "")
     detail = facts([
@@ -52,7 +104,7 @@ def row(window, evidence, opened):
         ("Wazuh + ML", decision),
     ])
     if proof:
-        detail += f'<h3>Journal du compte</h3><ul class="journal">{"".join(describe(event) for event in proof["events"])}</ul>'
+        detail += f'<h3>Journal du compte</h3>{journal(proof["events"])}'
     detail += f'<h3>Retrouver dans Wazuh</h3><code>data.window_id:"{escape(window.window_id)}"</code>'
     return f"""<details{' open' if opened else ''}><summary><span class="what"><b>{title}</b><small>{escape(namespace)}/{escape(account)}, {escape(start[11:16])} UTC</small></span>{badge}</summary>
 <div class="detail">{detail}</div></details>"""

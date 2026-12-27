@@ -42,6 +42,31 @@ Pour un autre dossier, définir la variable `COMPARISON_DATA`. Il doit contenir 
 
 La mention « Données fictives » disparaît seulement si `fictional` vaut `false` dans `thresholds.json` et dans `model.json`.
 
+## Créer `evidence.jsonl`
+
+`src/build_evidence.py` relie chaque prédiction aux règles Wazuh déclenchées et aux événements d'audit d'origine :
+
+```powershell
+python services/comparison-app/src/build_evidence.py events.jsonl alerts.jsonl predictions.jsonl evidence.jsonl
+```
+
+| Entrée | Contenu |
+|---|---|
+| `events.jsonl` | événements d'audit d'origine, le même fichier que pour `features-rs` |
+| `alerts.jsonl` | alertes exportées de `wazuh-alerts-*`, une par ligne, seules ou dans `_source` |
+| `predictions.jsonl` | prédictions, format 4 |
+
+- Règles : 100101 et 100107 (list refusé) donnent R1, 100103 R2, 100104 R3 et 100105 R4. Les autres numéros sont ignorés.
+- Une alerte appartient à la minute de l'événement qui l'a déclenchée (`data.requestReceivedTimestamp`), pas à l'heure de Wazuh.
+- La sortie contient une ligne par prédiction, dans le même ordre, avec toutes les requêtes du compte pendant la minute. Le contenu des requêtes et des réponses n'est jamais copié.
+- `audit_id` est ajouté à chaque requête. Pour la retrouver dans Wazuh : `data.auditID:"valeur"`.
+- Une sous-ressource est écrite avec sa ressource, par exemple `pods/exec`.
+- Le programme signale les désaccords, par exemple si `baseline_hit` ne correspond pas aux règles trouvées, mais ne corrige rien. Si une prédiction ou une alerte R1 à R4 est inutilisable, il n'écrit rien.
+
+Pas encore testé : un vrai export de Wazuh. Les tests utilisent des alertes fictives, dont la forme est à vérifier avec P3 au premier export.
+
+La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les Secrets et les refus, puis les autres, affichées dans l'ordre du temps.
+
 ## Code
 
 | Fichier de `src/` | Rôle |
@@ -50,6 +75,7 @@ La mention « Données fictives » disparaît seulement si `fictional` vaut `fal
 | `home.py`, `compare.py`, `alerts.py`, `thresholds.py`, `model.py` | une page par fichier |
 | `chat.py`, `assistant.py` | fenêtre de Pandoc, reconnaissance des questions |
 | `comparison.py` | calculs, sans Streamlit |
+| `build_evidence.py` | création de `evidence.jsonl`, à lancer à la main |
 | `ui.py`, `style.css` | éléments partagés et apparence |
 
 ## Calculs
@@ -78,4 +104,4 @@ Il peut se tromper de sujet. Si la question est trop éloignée des sujets connu
 
 ## Tests
 
-`tests/test_comparison.py` contient un exemple compté à la main. `tests/test_pages.py` ouvre chaque page, change les filtres et les limites, et vérifie que le journal fictif correspond aux règles. `tests/test_assistant.py` vérifie des questions avec fautes, des questions hors sujet et toutes les réponses.
+`tests/test_comparison.py` contient un exemple compté à la main. `tests/test_pages.py` ouvre chaque page, change les filtres et les limites, et vérifie que le journal fictif correspond aux règles. `tests/test_assistant.py` vérifie des questions avec fautes, des questions hors sujet et toutes les réponses. `tests/test_evidence.py` vérifie `build_evidence.py` et le journal de la page Alertes.

@@ -20,7 +20,7 @@ python services/detector/src/send.py scores.csv thresholds.json predictions.json
 
 `scores.csv` et `thresholds.json` sont des propositions : P4 doit les valider.
 
-`baseline_hit` vaut `true` si une des règles 100101, 100103, 100104 ou 100105 s'est déclenchée pendant la fenêtre.
+`baseline_hit` vaut `true` si une des règles 100101, 100103, 100104, 100105 ou 100107 s'est déclenchée pendant la fenêtre.
 
 ## Décision
 
