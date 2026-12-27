@@ -84,6 +84,11 @@ class BuildTest(unittest.TestCase):
         result = self.build([event("a")], [alert(number, event("a")) for number in numbers], [prediction(hit="true")])
         self.assertEqual(result[WINDOW]["rules"], ["R1", "R2", "R3", "R4"])
 
+    def test_refused_list_is_r1(self):
+        refused = event("a", verb="list", name="", code=403)
+        result = self.build([refused], [alert("100107", refused)], [prediction(hit="true")])
+        self.assertEqual(result[WINDOW]["rules"], ["R1"])
+
     def test_other_rules_are_ignored(self):
         found = [alert(number, event("a")) for number in ("100100", "100102", "100106", "100200")] + [alert("5501", {})]
         self.assertEqual(self.build([event("a")], found)[WINDOW]["rules"], [])

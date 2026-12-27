@@ -56,7 +56,7 @@ python services/comparison-app/src/build_evidence.py events.jsonl alerts.jsonl p
 | `alerts.jsonl` | alertes exportées de `wazuh-alerts-*`, une par ligne, seules ou dans `_source` |
 | `predictions.jsonl` | prédictions, format 4 |
 
-- Règles : 100101 donne R1, 100103 R2, 100104 R3 et 100105 R4. Les autres numéros sont ignorés.
+- Règles : 100101 et 100107 (list refusé) donnent R1, 100103 R2, 100104 R3 et 100105 R4. Les autres numéros sont ignorés.
 - Une alerte appartient à la minute de l'événement qui l'a déclenchée (`data.requestReceivedTimestamp`), pas à l'heure de Wazuh.
 - La sortie contient une ligne par prédiction, dans le même ordre, avec toutes les requêtes du compte pendant la minute. Le contenu des requêtes et des réponses n'est jamais copié.
 - `audit_id` est ajouté à chaque requête. Pour la retrouver dans Wazuh : `data.auditID:"valeur"`.
