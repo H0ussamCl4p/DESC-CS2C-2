@@ -2,8 +2,57 @@
 
 Responsable : P5 (envoi), P4 (score). Tâches : T22.
 
-Chaque minute : extraction, calcul des variables, score, décision, envoi.
+`src/send.py` applique les deux seuils aux scores du modèle et ajoute les prédictions au fichier lu par Wazuh. L'envoi se fait par lot, comme le sujet le permet. Le calcul automatique chaque minute n'est pas encore écrit.
 
-- Entrées : index Wazuh, modèle et seuils gelés.
-- Sortie : `predictions.jsonl`, lu par Wazuh.
-- Ne pas le lancer sur la période de test avant le gel.
+Ne pas le lancer sur la période de test avant le gel.
+
+## Utiliser
+
+```powershell
+python services/detector/src/send.py scores.csv thresholds.json predictions.jsonl --model-version v1
+```
+
+| Fichier | Contenu |
+|---|---|
+| `scores.csv` | `window_id`, `score` entre 0 et 1, `baseline_hit` (`true` ou `false`) |
+| `thresholds.json` | `low` et `high` |
+| `predictions.jsonl` | sortie, format 4 de `contracts/FORMATS.md` |
+
+`scores.csv` et `thresholds.json` sont des propositions : P4 doit les valider.
+
+`baseline_hit` vaut `true` si une des règles 100101, 100103, 100104 ou 100105 s'est déclenchée pendant la fenêtre.
+
+## Décision
+
+| Score | Zone | Décision |
+|---|---|---|
+| au-dessus de `high` | `suspicious` | `alert` |
+| de `low` à `high` inclus | `uncertain` | `alert` si `baseline_hit` vaut `true`, sinon `no_alert` |
+| en dessous de `low` | `benign` | `no_alert` |
+
+Si `low` dépasse `high`, leur milieu devient le seuil unique : alerte à partir de cette valeur.
+
+## Protections
+
+- Tout le fichier est vérifié avant l'écriture. Une seule ligne invalide bloque l'envoi.
+- Une fenêtre déjà envoyée avec la même version du modèle n'est pas renvoyée.
+- Le fichier de sortie est complété, jamais réécrit, car Wazuh lit seulement les nouvelles lignes.
+
+## Collecte dans Wazuh
+
+À ajouter dans `ossec.conf` par P1 ou P3, avec le chemin du fichier vu par Wazuh. Cette partie n'a pas encore été testée.
+
+```xml
+<localfile>
+  <log_format>json</log_format>
+  <location>/chemin/vers/predictions.jsonl</location>
+</localfile>
+```
+
+Depuis une alerte ML, `data.window_id` donne le compte et la minute. Chercher ensuite ce compte et cette minute dans `wazuh-archives-*`, avec `requestReceivedTimestamp`.
+
+## Tests
+
+```powershell
+python -m unittest tests/test_send.py
+```
