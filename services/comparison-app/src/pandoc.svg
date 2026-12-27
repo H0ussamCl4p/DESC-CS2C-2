@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
+  <style>
+    .eye { transform-box: fill-box; transform-origin: center; animation: blink 6s infinite; }
+    @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { .eye { animation: none; } }
+  </style>
+  <ellipse cx="120" cy="246" rx="78" ry="8" fill="#e6e5e1"/>
+  <ellipse cx="78" cy="228" rx="26" ry="18" fill="#0f0f0e"/>
+  <ellipse cx="162" cy="228" rx="26" ry="18" fill="#0f0f0e"/>
+  <rect x="68" y="146" width="104" height="92" rx="44" fill="#ffffff" stroke="#e6e5e1" stroke-width="2"/>
+  <path d="M88 60V44a32 32 0 0 1 64 0v16" fill="none" stroke="#777771" stroke-width="15"/>
+  <circle cx="58" cy="66" r="23" fill="#0f0f0e"/>
+  <circle cx="182" cy="66" r="23" fill="#0f0f0e"/>
+  <rect x="44" y="56" width="152" height="112" rx="48" fill="#ffffff" stroke="#e6e5e1" stroke-width="2"/>
+  <ellipse cx="86" cy="104" rx="19" ry="24" transform="rotate(24 86 104)" fill="#0f0f0e"/>
+  <ellipse cx="154" cy="104" rx="19" ry="24" transform="rotate(-24 154 104)" fill="#0f0f0e"/>
+  <circle class="eye" cx="90" cy="101" r="8" fill="#ffffff"/>
+  <circle class="eye" cx="150" cy="101" r="8" fill="#ffffff"/>
+  <path d="M120 116a9.5 9.5 0 0 1 4.7 17.7l3.3 13.3h-16l3.3-13.3a9.5 9.5 0 0 1 4.7-17.7Z" fill="#0f0f0e"/>
+  <g fill="none" stroke="#777771" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="92" cy="200" r="13"/>
+    <path d="M105 200h52v12M141 200v9"/>
+  </g>
+  <path d="M66 172q-6 22 18 30" fill="none" stroke="#0f0f0e" stroke-width="22" stroke-linecap="round"/>
+  <path d="M174 172q6 22-26 28" fill="none" stroke="#0f0f0e" stroke-width="22" stroke-linecap="round"/>
+</svg>

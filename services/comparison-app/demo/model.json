@@ -1,0 +1,33 @@
+{
+  "fictional": true,
+  "split": {
+    "train": 0.5,
+    "validation_a": 0.15,
+    "validation_b": 0.15,
+    "test": 0.2
+  },
+  "models": [
+    {
+      "name": "Régression logistique",
+      "pr_auc": 0.81,
+      "trials": 40,
+      "settings": "C = 0,3"
+    },
+    {
+      "name": "Random Forest",
+      "pr_auc": 0.86,
+      "trials": 40,
+      "settings": "400 arbres, profondeur 8"
+    }
+  ],
+  "chosen": "Random Forest",
+  "rbac": {
+    "without": 0.84,
+    "with": 0.86
+  },
+  "calibration": {
+    "normal": 148,
+    "attack": 24,
+    "minimum": 19
+  }
+}

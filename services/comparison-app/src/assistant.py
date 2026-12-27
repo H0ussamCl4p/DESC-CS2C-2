@@ -1,0 +1,64 @@
+import re
+import unicodedata
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+MINIMUM = 0.42
+STOP_WORDS = (
+    "a ai as au aux avec c ce ces cette d dans de des du elle elles en est et etre fait il ils j je l la le les leur m me mon n ne nous on ou "
+    "par pas pour qu que quel quelle quelles quels qui s sa se ses si son sont sur t tu un une vous y moi peux peut "
+    "explique expliquer dire dis veut signifie definition quoi comment pourquoi"
+).split()
+
+TOPICS = {
+    "desc": ("Qu'est-ce que DESC ?", ["que signifie desc", "but du projet", "objectif du projet", "c est quoi ce projet", "auteurs du projet", "equipe"]),
+    "page": ("Que montre la comparaison ?", ["que montre cette page", "a quoi sert cette page", "page comparaison", "tableau de bord", "resume la page", "je ne comprends rien", "aide", "bonjour"]),
+    "alerts": ("Que montre la page Alertes ?", ["page alertes", "liste des alertes", "exemples d alertes", "journal du compte"]),
+    "thresholds": ("Que montre la page Seuils ?", ["page seuils", "deplacer les limites", "changer les limites", "limite haute limite basse"]),
+    "model": ("Que montre la page Modèle ?", ["page modele", "choix du modele", "pr auc", "droits rbac"]),
+    "result": ("Le ML est-il utile ici ?", ["resultat final", "le ml apporte quoi", "gain du ml", "le machine learning ameliore les resultats", "conclusion", "utilite du ml", "le ml sert a quelque chose", "qui est le meilleur", "wazuh ou ml"]),
+    "scenarios": ("Quelles attaques sont testées ?", ["types d'attaques", "resultats par attaque", "scenarios", "liste des attaques", "a1 a2 a3 a4", "vol en masse", "reperage puis vol cible"]),
+    "errors": ("Le modèle se trompe-t-il souvent ?", ["erreurs du modele", "taux d'erreur", "objectif de 5 %", "le modele est il fiable", "peut on faire confiance au modele"]),
+    "decision": ("Comment la décision est-elle prise ?", ["seuil bas et seuil haut", "seuils", "note de risque", "score", "quand une alerte est envoyee", "fonctionnement de la decision"]),
+    "different": ("Qu'est-ce qui distingue ce projet ?", ["valeur ajoutee", "originalite", "difference avec les autres", "solutions existantes", "concurrents", "falco", "guardduty", "elastic", "existe deja"]),
+    "secret": ("Qu'est-ce qu'un Secret ?", ["secret kubernetes", "mot de passe", "cle", "definition secret"]),
+    "account": ("Qu'est-ce qu'un compte de service ?", ["compte pirate", "compte vole", "service account", "identite d'une application"]),
+    "kubernetes": ("Qu'est-ce que Kubernetes ?", ["k8s", "cluster", "definition kubernetes"]),
+    "wazuh": ("Qu'est-ce que Wazuh ?", ["wazuh seul", "regles wazuh", "regles fixes", "outil de surveillance", "siem"]),
+    "ml": ("Qu'est-ce que le ML ?", ["apprentissage automatique", "machine learning", "modele", "intelligence artificielle", "definition ml", "random forest"]),
+    "minute": ("Que veut dire « minute » ici ?", ["fenetre", "unite comptee", "minutes testees", "minutes d'attaque", "comment vous comptez"]),
+    "precision": ("Que veut dire « alertes justifiées » ?", ["precision", "pourcentage d'alertes justifiees", "calcul de la precision"]),
+    "recall": ("Que veut dire « attaques repérées » ?", ["rappel", "recall", "pourcentage d'attaques reperees", "calcul du rappel"]),
+    "false_alerts": ("Qu'est-ce qu'une fausse alerte ?", ["fausses alertes", "faux positif", "alerte a tort"]),
+    "missed": ("Qu'est-ce qu'une attaque manquée ?", ["attaques manquees", "faux negatif", "attaque ratee", "attaque non detectee"]),
+    "review": ("Qu'est-ce qu'un cas à vérifier ?", ["cas a revoir", "cas incertain", "le modele hesite", "verification humaine"]),
+    "new": ("Qu'est-ce que l'attaque nouvelle ?", ["attaque jamais vue", "attaque inconnue", "vol lent", "attaque absente de l'entrainement"]),
+    "limits": ("Peut-on se fier à ces chiffres ?", ["donnees fictives", "vraies donnees", "chiffres reels", "limites", "simulation", "maquette"]),
+    "pandoc": ("Qui est Pandoc ?", ["qui es tu", "nom de l assistant", "panda", "mascotte", "ton nom"]),
+    "assistant": ("Es-tu une intelligence artificielle ?", ["tu es une ia", "ia", "chatgpt", "comment marche cet assistant", "chatbot", "tu es un robot"]),
+}
+SUGGESTED = {
+    "home": ["desc", "scenarios", "different", "kubernetes", "wazuh", "ml"],
+    "compare": ["page", "result", "precision", "review", "minute", "limits"],
+    "alerts": ["alerts", "false_alerts", "review", "new", "scenarios"],
+    "thresholds": ["thresholds", "decision", "missed", "false_alerts"],
+    "model": ["model", "errors", "scenarios", "ml", "limits"],
+}
+
+
+def normalize(text):
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(letter for letter in text if unicodedata.category(letter) != "Mn")
+    words = re.findall(r"[a-z0-9]+", text)
+    return " ".join(word for word in words if word not in STOP_WORDS)
+
+
+KEYS, EXAMPLES = zip(*[(key, normalize(text)) for key, (question, others) in TOPICS.items() for text in [question, *others]])
+VECTORIZER = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
+MATRIX = VECTORIZER.fit_transform(EXAMPLES)
+
+
+def find_topic(question):
+    scores = (MATRIX @ VECTORIZER.transform([normalize(question)]).T).toarray().ravel()
+    best = int(scores.argmax())
+    return KEYS[best] if scores[best] >= MINIMUM else None

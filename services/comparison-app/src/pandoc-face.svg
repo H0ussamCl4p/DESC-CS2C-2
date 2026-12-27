@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <style>
+    .eye { transform-box: fill-box; transform-origin: center; animation: blink 6s infinite; }
+    @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { .eye { animation: none; } }
+  </style>
+  <circle cx="48" cy="48" r="48" fill="#dcdad4"/>
+  <g transform="translate(48 50) scale(1.16) translate(-48 -50)">
+  <path d="M35 42V29a13 13 0 0 1 26 0v13" fill="none" stroke="#777771" stroke-width="7"/>
+  <circle cx="24" cy="38" r="10" fill="#0f0f0e"/>
+  <circle cx="72" cy="38" r="10" fill="#0f0f0e"/>
+  <rect x="18" y="37" width="60" height="45" rx="20" fill="#ffffff"/>
+  <ellipse cx="34" cy="56" rx="8" ry="10" transform="rotate(24 34 56)" fill="#0f0f0e"/>
+  <ellipse cx="62" cy="56" rx="8" ry="10" transform="rotate(-24 62 56)" fill="#0f0f0e"/>
+  <circle class="eye" cx="35.5" cy="55" r="3.4" fill="#ffffff"/>
+  <circle class="eye" cx="60.5" cy="55" r="3.4" fill="#ffffff"/>
+  <path d="M48 61a4 4 0 0 1 2 7.4l1.4 5.6h-6.8l1.4-5.6a4 4 0 0 1 2-7.4Z" fill="#0f0f0e"/>
+  </g>
+</svg>
