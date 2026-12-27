@@ -39,6 +39,10 @@ python -m unittest discover tests
 
 Les étapes pour Wazuh, kind et la démonstration seront ajoutées quand elles auront été testées.
 
+## Connexion à Wazuh
+
+Copier `.env.example` en `.env`, puis le remplir. `WAZUH_INDEXER_VERIFY=false` désactive la vérification du certificat, car celui du Wazuh de laboratoire est auto-signé. Mettre `true` avec un certificat reconnu. Ne jamais envoyer `.env` dans Git.
+
 ## Règles de travail
 
 1. Chacun modifie son dossier. Pour un autre dossier, demander à son responsable.
