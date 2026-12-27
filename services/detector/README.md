@@ -22,6 +22,14 @@ python services/detector/src/send.py scores.csv thresholds.json predictions.json
 
 `baseline_hit` vaut `true` si une des règles 100101, 100103, 100104, 100105 ou 100107 s'est déclenchée pendant la fenêtre.
 
+Avec Docker, placer `scores.csv` et `thresholds.json` dans `data/processed`, puis :
+
+```powershell
+docker compose -f services/compose.yaml run --rm --build detector
+```
+
+`DETECTOR_DATA` permet de choisir un autre dossier. Le conteneur n'a pas accès au réseau.
+
 ## Décision
 
 | Score | Zone | Décision |

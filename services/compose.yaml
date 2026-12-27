@@ -1,0 +1,34 @@
+name: desc
+
+x-secure: &secure
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+
+services:
+  comparison-app:
+    <<: *secure
+    build: comparison-app
+    image: desc/comparison-app
+    ports: ["127.0.0.1:8501:8501"]
+    environment:
+      COMPARISON_DATA: /data
+    volumes:
+      - ${COMPARISON_DATA:-./comparison-app/demo}:/data:ro
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    pids_limit: 100
+    restart: always
+
+  detector:
+    <<: *secure
+    build: detector
+    image: desc/detector
+    profiles: [send]
+    network_mode: none
+    volumes:
+      - ${DETECTOR_DATA:-../data/processed}:/data
+    mem_limit: 64m
+    pids_limit: 20
+    command: [/data/scores.csv, /data/thresholds.json, /data/predictions.jsonl]

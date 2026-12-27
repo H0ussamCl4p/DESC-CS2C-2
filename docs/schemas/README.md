@@ -4,7 +4,11 @@
 |---|---|
 | `pipeline.svg` | parcours complet, du journal à l'alerte |
 | `fenetre.svg` | calcul des variables pour une fenêtre, à partir de l'exemple vérifié à la main |
-| `benchmark.svg` | temps et mémoire des trois versions, lus dans `runs.csv` |
+| `benchmark.svg` | temps et mémoire de C++, Rust et Python, lus dans `libs/features-rs/bench/runs.csv` |
+| `moteurs.svg` | lancement et mémoire de runc, crun et Kiri, lus dans `services/bench/runs.csv` |
+| `application.svg` | démarrage et mémoire de Streamlit avec chaque moteur, même fichier |
+| `images.svg` | image Streamlit avant et après optimisation, valeurs écrites dans `draw.js` |
+| `panne.svg` | effet d'une panne du moteur Docker selon le réglage |
 
 Les schémas sont produits par `draw.js`. Pour les modifier, avec Node.js 22 :
 

@@ -2,6 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from sklearn.feature_extraction.text import TfidfVectorizer
 from streamlit.testing.v1 import AppTest
 
 SRC = Path(__file__).resolve().parents[1] / "services" / "comparison-app" / "src"
@@ -30,6 +31,15 @@ OFF_TOPIC = ["quel temps fait-il à Casablanca ?", "donne moi une recette de cou
 
 
 class AssistantTest(unittest.TestCase):
+    def test_scores_match_scikit_learn(self):
+        model = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
+        examples = model.fit_transform(assistant.EXAMPLES)
+        questions = [text for question, others in assistant.TOPICS.values() for text in [question, *others]]
+        for question in [*questions, "", "a", "c koi un compte de servise", "météo demain"]:
+            expected = (examples @ model.transform([assistant.normalize(question)]).T).toarray().ravel()
+            for score, reference in zip(assistant.score_examples(question), expected, strict=True):
+                self.assertAlmostEqual(score, reference, places=12)
+
     def test_questions_find_their_topic(self):
         for question, topic in QUESTIONS.items():
             with self.subTest(question):
