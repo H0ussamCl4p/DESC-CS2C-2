@@ -1,0 +1,11 @@
+{
+  "shop:cart-sa": [
+    {"verb": "get", "namespace": "shop"},
+    {"verb": "list", "namespace": "shop"}
+  ],
+  "ops:backup-sa": [
+    {"verb": "get", "namespace": "*"},
+    {"verb": "list", "namespace": "*"}
+  ],
+  "web:front-sa": []
+}

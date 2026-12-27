@@ -30,5 +30,5 @@ Ces données ne sont jamais mélangées à nos jeux d'entraînement, de validati
 
 - Un seul compte de service applicatif : `order-sa`.
 - Aucune réponse 403, donc R3 ne peut pas être testée avec ce fichier.
-- 11 fenêtres de vol de jeton. Dans `windows.jsonl`, `order-sa` ne liste les Secrets que dans ces fenêtres : la règle R1 suffit à les détecter.
+- 11 fenêtres de vol de jeton. Seules 7 contiennent un `list` de Secrets par `order-sa`, donc la règle R1 en manquerait 4. Aucune autre fenêtre étiquetée ne contient ce `list`.
 - Notre identifiant de fenêtre et nos étiquettes ont un format différent.

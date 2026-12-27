@@ -1,0 +1,20 @@
+# Références
+
+Chaque résultat cité a été vérifié dans le texte de l'article. La dernière colonne dit ce que nous n'avons pas le droit d'en conclure.
+
+| N° | Référence | Résultat vérifié | Usage dans le projet | Limite |
+|---|---|---|---|---|
+| 1 | Li et al., [JANUS: Permission-Guided Intrusion Detection in Kubernetes via Cross-Modal Association](https://arxiv.org/abs/2611.36899), arXiv, 2026 | Avec les droits RBAC, les fausses alertes passent de 2 722 à 2 332 (14,3 % de moins) et le rappel de 0,569 à 0,571 | Justifie les variables RBAC et leur mesure avec et sans (E13) | Autre modèle, autres données et autre unité d'analyse. Le gain n'est pas transposable |
+| 2 | Breck et al., [The ML Test Score](https://research.google.com/pubs/archive/aad9f93b86b7addfea4c419b9100c6cdd26cacea.pdf), Google | Le test « Monitor 3 » demande que les variables aient les mêmes valeurs à l'entraînement et en service | Justifie un programme unique pour les variables (E15) | Recommandation d'experts, sans mesure du gain |
+| 3 | Georges, Buytaert et Eeckhout, [Statistically Rigorous Java Performance Evaluation](https://dri.es/files/oopsla07-georges.pdf), OOPSLA 2007 | Pour un programme court : plusieurs lancements, premier écarté, intervalle de confiance | Protocole de notre mesure de performance | Écrit pour Java. Nous reprenons la méthode, pas les résultats |
+| 4 | Yu et al., [CAShift: Benchmarking Log-Based Cloud Attack Detection under Normality Shift](https://arxiv.org/abs/2504.09115), FSE 2025 | Quand l'activité normale change, le F1 baisse jusqu'à 34 % | Appuie nos limites : les résultats ne valent que pour les scénarios testés | Journaux d'appels système, pas journaux d'audit |
+| 5 | [K8s Cross-Service Attack Testbed Dataset](https://doi.org/10.5281/zenodo.23939881), Zenodo, 2026 | Fenêtres d'une minute, avec des lectures légitimes de Secrets | Précédent pour notre unité d'analyse | Un seul compte de service applicatif |
+
+## Ce que JANUS change pour nous
+
+- Les auteurs notent qu'un droit sensible peut aussi être utilisé par une application légitime. L'usage d'un droit seul ne prouve donc pas une attaque : c'est une variable parmi d'autres.
+- Ils notent aussi qu'un changement de rôle peut rendre les informations RBAC enregistrées invalides. Notre fichier `rbac.json` est un instantané : les droits ne doivent pas changer pendant la capture.
+
+## À vérifier
+
+La référence [2] du cahier des charges, *Dual-Threshold Conformal Deferral for Trustworthy Security Alert Triage*, n'a pas pu être ouverte automatiquement. Elle doit être lue avant d'être citée.

@@ -1,9 +1,52 @@
 # Variables en Rust
 
-Responsable : P5. Tâches : T10.
+Responsable : P5. Tâche : T10.
 
-Programme en ligne de commande utilisé par `ml-pipeline` et `detector`.
+Programme en ligne de commande utilisé par `ml-pipeline` et `detector`. Il calcule `features.csv` comme défini dans [FORMATS.md](../../contracts/FORMATS.md).
 
-- Entrées : événements d'audit et droits RBAC.
-- Sortie : `features.csv`.
-- Si le programme ne fonctionne pas dimanche à 22 h 00, on utilise la version Python de `libs/common`.
+## Utilisation
+
+Depuis la racine du dépôt :
+
+```powershell
+docker build -t desc/features-rs libs/features-rs
+docker run --rm -v "${PWD}/data:/data" desc/features-rs /data/raw/events.jsonl /data/raw/rbac.json /data/processed/features.csv
+```
+
+La construction de l'image lance aussi le test sur l'exemple vérifié à la main.
+
+## Entrées
+
+1. `events.jsonl` : un événement d'audit Kubernetes par ligne, au format d'origine. Les lignes illisibles sont ignorées et comptées dans la sortie d'erreur. Un événement présent deux fois, avec le même `auditID`, compte une fois.
+2. `rbac.json` : droits de chaque compte sur les Secrets.
+
+```json
+{
+  "shop:cart-sa": [
+    {"verb": "get", "namespace": "shop"}
+  ],
+  "ops:backup-sa": [
+    {"verb": "list", "namespace": "*"}
+  ],
+  "web:front-sa": []
+}
+```
+
+- Seuls les comptes présents dans ce fichier sont analysés. Un compte sans droit sur les Secrets a une liste vide.
+- Un verbe par ligne : le verbe `*` doit être remplacé par la liste des verbes.
+- `"namespace": "*"` désigne un droit sur tout le cluster.
+
+## Détection en direct
+
+`new_ip`, `new_user_agent` et `rbac_first_use` dépendent du passé. `detector` doit donc fournir tous les événements depuis le début de la capture, puis lire seulement les lignes de la dernière minute terminée.
+
+## Pourquoi un seul programme
+
+Breck et al. recommandent que les variables aient les mêmes valeurs à l'entraînement et en service, car deux codes différents finissent souvent par diverger ([référence 2](../../docs/references.md)). Ici, le même programme sert aux deux.
+
+Sur 100 000 événements, il prend 0,39 s, contre 2,65 s en Python. Les deux tiennent le délai d'une minute. Voir [le protocole et les limites](bench/README.md).
+
+## Tests
+
+- `tests/example/` : exemple dont les valeurs attendues ont été calculées à la main.
+- `libs/common/features.py` : la même chose en Python, avec les mêmes arguments. Elle sert de contrôle et de secours.

@@ -1,0 +1,7 @@
+window_id,n_requests,n_secret_reads,n_secret_lists,n_distinct_secrets,n_distinct_namespaces,n_403,ratio_403,new_ip,new_user_agent,rbac_sensitive_held,rbac_share_used,rbac_first_use
+shop:cart-sa:2026-12-28T01:14:00Z,1,1,0,1,1,0,0.0000,1,1,2,0.5000,1
+shop:cart-sa:2026-12-28T01:15:00Z,6,3,1,2,2,3,0.5000,0,1,2,0.5000,0
+ops:backup-sa:2026-12-28T01:16:00Z,1,0,1,0,0,0,0.0000,1,1,2,0.5000,1
+shop:cart-sa:2026-12-28T01:16:00Z,1,0,1,0,1,0,0.0000,0,0,2,0.5000,1
+ops:backup-sa:2026-12-28T01:17:00Z,3,1,1,1,2,1,0.3333,0,0,2,1.0000,1
+web:front-sa:2026-12-28T01:17:00Z,1,0,0,0,1,0,0.0000,1,1,0,0.0000,0
