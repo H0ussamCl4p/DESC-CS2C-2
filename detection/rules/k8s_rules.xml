@@ -1,0 +1,66 @@
+<group name="k8s_audit,">
+
+  <!-- Base : requête d'un compte de service applicatif (hors kube-system) -->
+  <rule id="100100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="apiVersion">^audit.k8s.io</field>
+    <field name="stage">^ResponseComplete$</field>
+    <field name="user.username" type="pcre2">^system:serviceaccount:(?!kube-system:)</field>
+    <description>K8s : requête d'un compte de service applicatif</description>
+  </rule>
+
+  <!-- R1 : list réussi sur les Secrets -->
+  <rule id="100101" level="8">
+    <if_sid>100100</if_sid>
+    <field name="objectRef.resource">^secrets$</field>
+    <field name="verb">^list$</field>
+    <field name="responseStatus.code">^200$</field>
+    <description>R1 : list sur les Secrets par $(user.username)</description>
+    <group>k8s_secret_list,</group>
+  </rule>
+
+  <!-- Lecture réussie d'un Secret -->
+  <rule id="100102" level="3">
+    <if_sid>100100</if_sid>
+    <field name="objectRef.resource">^secrets$</field>
+    <field name="verb">^get$</field>
+    <field name="responseStatus.code">^200$</field>
+    <description>K8s : lecture d'un Secret par $(user.username)</description>
+    <group>k8s_secret_read,</group>
+  </rule>
+
+  <!-- R2 : Secret lu hors namespace -->
+  <rule id="100103" level="10">
+    <if_sid>100102</if_sid>
+    <regex type="pcre2">"username":\s*"system:serviceaccount:([^:"]+):.*"objectRef":\s*\{[^}]*"namespace":\s*"(?!\1")|"objectRef":\s*\{[^}]*"namespace":\s*"([^"]+)".*"username":\s*"system:serviceaccount:(?!\2:)[^:"]+:</regex>
+    <description>R2 : Secret lu hors namespace par $(user.username)</description>
+    <group>k8s_secret_read,k8s_secret_read_cross_ns,</group>
+  </rule>
+
+  <!-- Accès refusé -->
+  <rule id="100106" level="5">
+    <if_sid>100100</if_sid>
+    <field name="responseStatus.code">^403$</field>
+    <description>K8s : accès refusé (403) pour $(user.username)</description>
+    <group>k8s_denied,</group>
+  </rule>
+
+  <!-- R3 : X = 5 refus en 60 s (provisoire) -->
+  <rule id="100104" level="10" frequency="5" timeframe="60">
+    <if_sid>100106</if_sid>
+    <if_matched_group>k8s_denied</if_matched_group>
+    <same_field>user.username</same_field>
+    <description>R3 : au moins 5 refus 403 en 60 s pour $(user.username)</description>
+    <group>k8s_denied,</group>
+  </rule>
+
+  <!-- R4 : Y = 10 lectures en 60 s (provisoire) -->
+  <rule id="100105" level="10" frequency="10" timeframe="60">
+    <if_sid>100102,100103</if_sid>
+    <if_matched_group>k8s_secret_read</if_matched_group>
+    <same_field>user.username</same_field>
+    <description>R4 : au moins 10 lectures de Secrets en 60 s pour $(user.username)</description>
+    <group>k8s_secret_read,</group>
+  </rule>
+
+</group>
