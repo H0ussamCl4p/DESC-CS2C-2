@@ -4,7 +4,7 @@ Projet fédérateur, ENSAM Casablanca, filière Cybersécurité et Cloud Computi
 
 Nous détectons l'accès inhabituel d'un compte de service Kubernetes à des Secrets, puis nous mesurons ce que le machine learning ajoute aux règles Wazuh sur les mêmes données de test.
 
-**État : en construction.** La structure et les formats sont en place. Les composants ne sont pas encore écrits.
+**État : en construction.** Les règles Wazuh, l'extraction, le calcul des variables, l'envoi des prédictions et l'application Streamlit sont écrits, mais pas encore testés avec un vrai Wazuh. Le cluster kind, l'installation de Wazuh, les scénarios et l'entraînement du modèle restent à ajouter.
 
 ## Organisation
 
