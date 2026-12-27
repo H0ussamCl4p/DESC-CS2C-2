@@ -53,17 +53,17 @@ python services/comparison-app/src/build_evidence.py events.jsonl alerts.jsonl p
 | Entrée | Contenu |
 |---|---|
 | `events.jsonl` | événements d'audit d'origine, le même fichier que pour `features-rs` |
-| `alerts.jsonl` | alertes exportées de `wazuh-alerts-*`, une par ligne, seules ou dans `_source` |
+| `alerts.jsonl` | alertes écrites par `jobs/ml-pipeline/extract.py` avec `--rules 100101 100103 100104 100105 100107` : `window_id`, `audit_id` et `rule_id` |
 | `predictions.jsonl` | prédictions, format 4 |
 
 - Règles : 100101 et 100107 (list refusé) donnent R1, 100103 R2, 100104 R3 et 100105 R4. Les autres numéros sont ignorés.
-- Une alerte appartient à la minute de l'événement qui l'a déclenchée (`data.requestReceivedTimestamp`), pas à l'heure de Wazuh.
+- Une alerte appartient à la minute de l'événement qui l'a déclenchée, pas à l'heure de Wazuh. `extract.py` fait ce calcul.
 - La sortie contient une ligne par prédiction, dans le même ordre, avec toutes les requêtes du compte pendant la minute. Le contenu des requêtes et des réponses n'est jamais copié.
 - `audit_id` est ajouté à chaque requête. Pour la retrouver dans Wazuh : `data.auditID:"valeur"`.
 - Une sous-ressource est écrite avec sa ressource, par exemple `pods/exec`.
 - Le programme signale les désaccords, par exemple si `baseline_hit` ne correspond pas aux règles trouvées, mais ne corrige rien. Si une prédiction ou une alerte R1 à R4 est inutilisable, il n'écrit rien.
 
-Pas encore testé : un vrai export de Wazuh. Les tests utilisent des alertes fictives, dont la forme est à vérifier avec P3 au premier export.
+Pas encore testé : de vraies alertes Wazuh. Les tests passent des alertes fictives dans le vrai code de `extract.py`.
 
 La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les Secrets et les refus, puis les autres, affichées dans l'ordre du temps.
 

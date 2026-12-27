@@ -4,15 +4,18 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "services" / "comparison-app" / "src"))
+for folder in ("services/comparison-app/src", "jobs/ml-pipeline", "libs/common"):
+    sys.path.insert(0, str(ROOT / folder))
 
 import alerts
 import build_evidence
 import comparison
+import extract
 
 WINDOW = "shop:cart-sa:2026-12-28T01:15:00Z"
 NEXT = "shop:cart-sa:2026-12-28T01:16:00Z"
@@ -33,8 +36,17 @@ def event(audit_id, time="01:15:10.000000", verb="get", resource="secrets", name
     }
 
 
-def alert(rule, data, timestamp="2026-12-28T01:15:11.000+0000"):
-    return {"timestamp": timestamp, "rule": {"id": rule, "level": 8}, "data": data}
+def alert(rule, data):
+    account = data["user"]["username"].removeprefix("system:serviceaccount:")
+    return {"window_id": f"{account}:{data['requestReceivedTimestamp'][:16]}:00Z", "audit_id": data["auditID"], "rule_id": rule}
+
+
+class FakeWazuh:
+    def __init__(self, documents):
+        self.documents = documents
+
+    def search(self, index, query):
+        return iter(self.documents)
 
 
 def prediction(window_id=WINDOW, hit="false"):
@@ -90,13 +102,22 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(result[WINDOW]["rules"], ["R1"])
 
     def test_other_rules_are_ignored(self):
-        found = [alert(number, event("a")) for number in ("100100", "100102", "100106", "100200")] + [alert("5501", {})]
+        found = [alert(number, event("a")) for number in ("100100", "100102", "100106", "100200")] + [alert("5501", event("a"))]
         self.assertEqual(self.build([event("a")], found)[WINDOW]["rules"], [])
         self.assertEqual(self.warnings, [])
 
-    def test_wrapped_and_unwrapped_alerts(self):
-        found = [{"_index": "wazuh-alerts-4.x", "_source": alert("100101", event("a"))}, alert("100103", event("a"))]
-        self.assertEqual(self.build([event("a")], found, [prediction(hit="true")])[WINDOW]["rules"], ["R1", "R2"])
+    def test_alerts_written_by_the_real_extraction(self):
+        late = event("a", "01:15:59.900000")
+        refused = event("b", "01:16:01.000000", "list", name="", code="403")
+        documents = [
+            {"timestamp": "2026-12-28T01:16:03.000+0000", "rule": {"id": "100103"}, "full_log": json.dumps(late)},
+            {"timestamp": "2026-12-28T01:16:04.000+0000", "rule": {"id": "100107"}, "data": refused},
+        ]
+        start, end = (extract.parse_time(f"2026-12-28T0{hour}:00:00Z") for hour in (1, 2))
+        found = extract.read_alerts(FakeWazuh(documents), start, end, timedelta(minutes=15), list(build_evidence.RULES))
+        result = self.build([late, refused], found, [prediction(hit="true"), prediction(NEXT, "true")])
+        self.assertEqual((result[WINDOW]["rules"], result[NEXT]["rules"]), (["R2"], ["R1"]))
+        self.assertEqual(self.warnings, [])
 
     def test_string_values(self):
         result = self.build([event("a", code="403")], [alert("100104", event("a", code="403"))], [prediction(hit="true")])
@@ -117,11 +138,6 @@ class BuildTest(unittest.TestCase):
         self.assertEqual([(item["audit_id"]) for item in result[WINDOW]["events"]], ["a"])
         self.assertEqual([(item["audit_id"]) for item in result[NEXT]["events"]], ["b"])
         self.assertEqual((result[WINDOW]["rules"], result[NEXT]["rules"]), (["R1"], ["R2"]))
-
-    def test_wazuh_time_is_not_used(self):
-        found = [alert("100101", event("a", "01:15:59.900000"), "2026-12-28T01:16:03.000+0000")]
-        result = self.build([event("a", "01:15:59.900000"), event("b", "01:16:01.000000")], found, [prediction(hit="true"), prediction(NEXT)])
-        self.assertEqual((result[WINDOW]["rules"], result[NEXT]["rules"]), (["R1"], []))
 
     def test_contents_are_not_copied(self):
         secret = event("a", requestObject={"data": "TOPSECRET"}, responseObject={"data": "TOPSECRET"}, annotations={"x": "TOPSECRET"})
@@ -153,12 +169,11 @@ class BuildTest(unittest.TestCase):
         good, data = [prediction()], event("a")
         bad = {
             "alerte illisible": (["{"], good),
-            "alerte sans règle": ([{"data": data}], good),
-            "alerte sans data": ([{"rule": {"id": "100101"}}], good),
-            "alerte sans auditID": ([alert("100101", {**data, "auditID": None})], good),
-            "alerte sans compte": ([alert("100103", {**data, "user": {}})], good),
-            "alerte d'un autre compte": ([alert("100103", {**data, "user": {"username": "admin"}})], good),
-            "alerte sans heure": ([alert("100104", {**data, "requestReceivedTimestamp": "hier"})], good),
+            "alerte sans règle": ([{**alert("100101", data), "rule_id": None}], good),
+            "alerte sans audit_id": ([{**alert("100101", data), "audit_id": ""}], good),
+            "alerte sans fenêtre": ([{"audit_id": "a", "rule_id": "100101"}], good),
+            "alerte, fenêtre invalide": ([{**alert("100101", data), "window_id": "shop:cart-sa:hier"}], good),
+            "alerte Wazuh complète": ([{"rule": {"id": "100101"}, "data": data}], good),
             "prédiction illisible": ([], ["{"]),
             "prédiction pas un objet": ([], ["[]"]),
             "fenêtre invalide": ([], [prediction("shop:cart-sa:2026-12-28T01:15:30Z")]),

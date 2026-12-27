@@ -90,20 +90,13 @@ def read_events(path):
 def read_alerts(path):
     alerts = []
     for number, alert in read_objects(path):
-        try:
-            alert = alert.get("_source", alert)
-            rule = RULES.get(str(alert["rule"]["id"]))
-            if rule is None:
-                continue
-            event = alert["data"]
-            if not event["user"]["username"].startswith(PREFIX):
-                raise ValueError
-            alerts.append((find_window(event), rule, event["auditID"]))
-        except (ValueError, KeyError, TypeError, AttributeError):
-            raise ValueError(
-                f"{path}, ligne {number} : alerte inutilisable, il faut rule.id, data.auditID, "
-                "data.user.username et data.requestReceivedTimestamp"
-            ) from None
+        window_id, audit_id, rule_id = (alert.get(key) for key in ("window_id", "audit_id", "rule_id"))
+        if not all(isinstance(value, str) and value for value in (window_id, audit_id, rule_id)):
+            raise ValueError(f"{path}, ligne {number} : il faut window_id, audit_id et rule_id")
+        if not WINDOW_ID.fullmatch(window_id):
+            raise ValueError(f"{path}, ligne {number} : window_id invalide")
+        if rule_id in RULES:
+            alerts.append((window_id, RULES[rule_id], audit_id))
     return alerts
 
 
@@ -145,7 +138,7 @@ def build(events_path, alerts_path, predictions_path, output_path):
 def main():
     parser = argparse.ArgumentParser(description="Relie chaque prédiction aux règles Wazuh et au journal d'audit.")
     parser.add_argument("events", help="JSONL : événements d'audit Kubernetes d'origine")
-    parser.add_argument("alerts", help="JSONL : alertes exportées de wazuh-alerts-*")
+    parser.add_argument("alerts", help="JSONL : alertes écrites par extract.py --rules")
     parser.add_argument("predictions", help="JSONL : prédictions, format 4")
     parser.add_argument("output", help="fichier evidence.jsonl à écrire")
     args = parser.parse_args()
