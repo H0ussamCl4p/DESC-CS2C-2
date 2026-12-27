@@ -21,6 +21,7 @@ Nous détectons l'accès inhabituel d'un compte de service Kubernetes à des Sec
 | `detection/` | règles et tableau de bord Wazuh | P3 |
 | `tests/` | tests communs | tous |
 | `data/`, `models/`, `results/` | données, modèle, résultats | P2, P4 |
+| `data/external/` | jeu public Zenodo et sa source | P2 |
 | `docs/` | architecture et synthèse | P1, P4, P5 |
 
 Voir [l'architecture](docs/architecture.md) et [les formats communs](contracts/FORMATS.md).
