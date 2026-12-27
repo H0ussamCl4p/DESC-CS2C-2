@@ -24,7 +24,7 @@ Nous détectons l'accès inhabituel d'un compte de service Kubernetes à des Sec
 | `data/external/` | jeu public Zenodo et sa source | P2 |
 | `docs/` | architecture et synthèse | P1, P4, P5 |
 
-Voir [l'architecture](docs/architecture.md), [les formats communs](contracts/FORMATS.md) et [les références](docs/references.md).
+Voir [les fiches du rapport](docs/rapport/README.md), [l'architecture](docs/architecture.md), [les formats communs](contracts/FORMATS.md) et [les références](docs/references.md).
 
 ## Installation
 

@@ -163,6 +163,34 @@ function drawWindow() {
   s.save("fenetre.svg", "Une minute d'activité devient une ligne de variables");
 }
 
+function drawBars(s, { x, top = 115, width = 330, title, digits, unit = "" }, entries) {
+  const longest = Math.max(...entries.map((entry) => entry.value));
+  const scale = (value) => (value / longest) * width;
+  s.text(x, top, title, { size: 26 });
+  entries.forEach((entry, index) => {
+    const y = top + 30 + index * 80;
+    const end = scale(entry.value);
+    s.add(s.generator.rectangle(x, y, end, 46, s.options({
+      fill: entry.color, fillStyle: "hachure", hachureGap: 6, fillWeight: 2, roughness: 0.7,
+    })));
+    s.text(x - 14, y + 32, entry.name, { size: 25, align: "right" });
+    let right = x + end;
+    if (entry.high > entry.low) {
+      right = Math.max(right, x + scale(entry.high));
+      s.line(x + scale(entry.low), y + 23, x + scale(entry.high), y + 23, { roughness: 0, strokeWidth: 2.5 });
+      for (const mark of [x + scale(entry.low), x + scale(entry.high)]) {
+        s.line(mark, y + 14, mark, y + 32, { roughness: 0, strokeWidth: 2.5 });
+      }
+    }
+    s.text(right + 14, y + 32, formatNumber(entry.value, digits) + unit, { size: 25 });
+  });
+  s.line(x, top + 18, x, top + 10 + entries.length * 80, { roughness: 0.5 });
+}
+
+function formatNumber(value, digits) {
+  return value.toFixed(digits).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
 function drawBenchmark() {
   const [, ...lines] = readFileSync(new URL("../../libs/features-rs/bench/runs.csv", here), "utf8").trim().split("\n");
   const runs = lines.map((line) => line.split(","));
@@ -179,39 +207,107 @@ function drawBenchmark() {
 
   const s = new Sketch(1200, 470);
   s.text(40, 52, `Calcul des variables sur ${size.toLocaleString("fr-FR").replace(/\s/g, " ")} événements`, { size: 36 });
-  const panels = [
-    { x: 130, title: "Temps moyen (s)", value: (v) => v.mean, digits: 2, margin: (v) => v.margin },
-    { x: 720, title: "Mémoire maximale (Mio)", value: (v) => v.memory, digits: 0, margin: () => 0 },
-  ];
-  const width = 330;
-  for (const panel of panels) {
-    const longest = Math.max(...stats.map(panel.value));
-    s.text(panel.x, 115, panel.title, { size: 26 });
-    stats.forEach((entry, index) => {
-      const y = 145 + index * 80;
-      const scale = (value) => (value / longest) * width;
-      const end = scale(panel.value(entry));
-      s.add(s.generator.rectangle(panel.x, y, end, 46, s.options({
-        fill: entry.color, fillStyle: "hachure", hachureGap: 6, fillWeight: 2, roughness: 0.7,
-      })));
-      s.text(panel.x - 14, y + 32, entry.name, { size: 25, align: "right" });
-      const margin = scale(panel.margin(entry));
-      if (margin > 0) {
-        s.line(panel.x + end - margin, y + 23, panel.x + end + margin, y + 23, { roughness: 0, strokeWidth: 2.5 });
-        for (const x of [panel.x + end - margin, panel.x + end + margin]) {
-          s.line(x, y + 14, x, y + 32, { roughness: 0, strokeWidth: 2.5 });
-        }
-      }
-      const label = panel.value(entry).toFixed(panel.digits).replace(".", ",");
-      s.text(panel.x + end + margin + 14, y + 32, label, { size: 25 });
-    });
-    s.line(panel.x, 133, panel.x, 365, { roughness: 0.5 });
-  }
+  drawBars(s, { x: 130, title: "Temps moyen (s)", digits: 2 }, stats.map((v) => (
+    { ...v, value: v.mean, low: v.mean - v.margin, high: v.mean + v.margin })));
+  drawBars(s, { x: 720, title: "Mémoire maximale (Mio)", digits: 0 }, stats.map((v) => ({ ...v, value: v.memory })));
   s.text(40, 415, "30 lancements par version. Les traits noirs donnent l'intervalle de confiance à 95 % du temps moyen.", { size: 21, color: MUTED });
   s.text(40, 443, "Le délai disponible est de 60 s : les trois versions conviennent.", { size: 21, color: MUTED });
   s.save("benchmark.svg", "Comparaison de C++, Rust et Python");
 }
 
+const SOLUTIONS = [
+  ["runc", "Docker + runc", "#f47230"],
+  ["crun", "Docker + crun", "#257de0"],
+  ["kiri", "Kiri", "#00b894"],
+];
+
+function readContainerRuns() {
+  const [, ...lines] = readFileSync(new URL("../../services/bench/runs.csv", here), "utf8").trim().split("\n");
+  return lines.map((line) => line.split(","));
+}
+
+function quantile(values, share) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const position = (sorted.length - 1) * share;
+  const below = Math.floor(position);
+  return sorted[below] + (sorted[Math.ceil(position)] - sorted[below]) * (position - below);
+}
+
+function summarize(runs, measure) {
+  return SOLUTIONS.map(([key, name, color]) => {
+    const values = runs.filter((run) => run[0] === measure && run[1] === key).map((run) => Number(run[3]));
+    return { name, color, value: quantile(values, 0.5), low: quantile(values, 0.25), high: quantile(values, 0.75) };
+  });
+}
+
+function drawEngines() {
+  const runs = readContainerRuns();
+  const s = new Sketch(1200, 470);
+  s.text(40, 52, "Kiri démarre plus vite et utilise moins de mémoire", { size: 36 });
+  drawBars(s, { x: 190, width: 280, title: "Lancer un conteneur (ms)", digits: 0 }, summarize(runs, "container_run"));
+  drawBars(s, { x: 780, width: 280, title: "Mémoire du moteur (Mio)", digits: 0 }, summarize(runs, "engine_memory_5"));
+  s.text(40, 415, "Médianes. Trait noir : la moitié centrale des 30 mesures de temps.", { size: 21, color: MUTED });
+  s.text(40, 443, "Mémoire du moteur mesurée avec 5 conteneurs allumés, sans compter les applications.", { size: 21, color: MUTED });
+  s.save("moteurs.svg", "Temps de lancement et mémoire de Docker avec runc, Docker avec crun et Kiri");
+}
+
+function drawApplication() {
+  const runs = readContainerRuns();
+  const s = new Sketch(1200, 470);
+  s.text(40, 52, "Pour notre application, pas de différence démontrée", { size: 36 });
+  drawBars(s, { x: 190, width: 260, title: "Démarrer Streamlit (ms)", digits: 0 }, summarize(runs, "app_start"));
+  drawBars(s, { x: 780, width: 280, title: "Mémoire de Streamlit (Mio)", digits: 0 }, summarize(runs, "app_memory"));
+  s.text(40, 415, "Médianes de 10 mesures. Trait noir : la moitié centrale des mesures.", { size: 21, color: MUTED });
+  s.text(40, 443, "Les temps se recouvrent largement : l'essentiel est le démarrage de Python et de Streamlit.", { size: 21, color: MUTED });
+  s.save("application.svg", "Démarrage et mémoire de Streamlit selon le moteur");
+}
+
+function drawImages() {
+  const s = new Sketch(1200, 390);
+  const entries = (simple, light) => [
+    { name: "simple", color: "#868e96", value: simple },
+    { name: "optimisée", color: "#7048e8", value: light },
+  ];
+  s.text(40, 52, "Image de Streamlit : avant et après", { size: 36 });
+  drawBars(s, { x: 170, width: 300, title: "Taille de l'image (Mo)", digits: 0 }, entries(1430, 724));
+  drawBars(s, { x: 760, width: 300, title: "Mémoire après visite des 5 pages (Mio)", digits: 0 }, entries(175, 132));
+  s.text(40, 335, "Une seule mesure de mémoire par version : c'est un ordre de grandeur.", { size: 21, color: MUTED });
+  s.text(40, 363, "La mémoire baisse car l'assistant n'utilise plus scikit-learn.", { size: 21, color: MUTED });
+  s.save("images.svg", "Taille et mémoire de l'image Streamlit, avant et après optimisation");
+}
+
+function drawFailure() {
+  const s = new Sketch(1200, 560);
+  s.text(40, 52, "Si le moteur Docker tombe en panne, que devient l'application ?", { size: 36 });
+  const start = 330;
+  const restart = 690;
+  const end = 1150;
+  s.text(490, 105, "panne du moteur", { size: 22, align: "center" });
+  s.text(restart, 105, "le moteur redémarre", { size: 22, align: "center" });
+  for (const x of [490, restart]) s.line(x, 118, x, 465, { roughness: 0.6, strokeLineDash: [8, 8] });
+  const rows = [
+    ["restart: unless-stopped", "l'application reste arrêtée", [[start, restart, true], [restart, end, false]]],
+    ["restart: always", "elle redémarre, en 4 s environ", [[start, restart, true], [restart, 860, false], [860, end, true]]],
+    ["live-restore", "elle continue de répondre", [[start, end, true]]],
+  ];
+  rows.forEach(([name, result, segments], index) => {
+    const y = 140 + index * 112;
+    s.text(40, y + 26, name, { size: 25 });
+    s.text(40, y + 54, result, { size: 20, color: MUTED });
+    for (const [from, to, up] of segments) {
+      s.add(s.generator.rectangle(from, y, to - from, 58, s.options({ fill: up ? GREEN : RED, fillStyle: "solid" })));
+      s.text((from + to) / 2, y + 37, up ? "répond" : "arrêtée", { size: 22, align: "center" });
+    }
+  });
+  s.text(40, 505, "Observé avec Docker 29.10.2 et un arrêt brutal du moteur. Les durées ne sont pas à l'échelle.", { size: 21, color: MUTED });
+  s.text(40, 533, "Si l'ordinateur tombe en panne, tout s'arrête dans les trois cas.", { size: 21, color: MUTED });
+  s.save("panne.svg", "Effet d'une panne du moteur Docker sur l'application selon le réglage");
+}
+
 drawPipeline();
 drawWindow();
 drawBenchmark();
+drawEngines();
+drawApplication();
+drawImages();
+drawFailure();

@@ -24,6 +24,20 @@ streamlit run services/comparison-app/src/app.py
 
 L'application s'ouvre sur http://localhost:8501 et n'est pas accessible depuis le réseau.
 
+## Lancer avec Docker
+
+Depuis la racine du dépôt :
+
+```powershell
+docker compose -f services/compose.yaml up --build comparison-app
+```
+
+L'application s'ouvre aussi sur http://localhost:8501. Pour de vraies données, définir `COMPARISON_DATA` avec le chemin complet du dossier avant la commande.
+
+Le conteneur n'a pas les droits administrateur, ses fichiers sont en lecture seule et sa mémoire est limitée à 512 Mio. Il redémarre seul après une panne. Voir [les mesures](../../docs/rapport/03-images-docker.md).
+
+`requirements.txt` contient seulement les bibliothèques de l'application, avec les versions du fichier principal.
+
 ## Données
 
 Le dossier `demo/` contient des données fictives, créées par `demo/generate.py`. La page affiche alors « Données fictives : maquette ».
@@ -95,7 +109,7 @@ La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les 
 
 Pandoc, moitié panda, moitié cadenas, ouvre l'assistant en bas à droite. Il s'ouvre seulement au clic. Ses dessins, `src/pandoc.svg` et `src/pandoc-face.svg`, sont originaux. Il n'a pas de lien avec le logiciel libre Pandoc, qui convertit des documents.
 
-L'assistant reconnaît le sujet d'une question (TF-IDF et similarité cosinus, avec scikit-learn), puis affiche une réponse écrite par l'équipe avec les chiffres de la page. Ce n'est pas une IA générative : il n'invente pas de réponse, n'a pas besoin de clé et n'envoie pas la question sur internet.
+L'assistant reconnaît le sujet d'une question (TF-IDF et similarité cosinus), puis affiche une réponse écrite par l'équipe avec les chiffres de la page. Le calcul est écrit en Python simple, et un test vérifie que les scores sont ceux de scikit-learn. Ce n'est pas une IA générative : il n'invente pas de réponse, n'a pas besoin de clé et n'envoie pas la question sur internet.
 
 Il peut se tromper de sujet. Si la question est trop éloignée des sujets connus, il répond qu'il ne sait pas.
 

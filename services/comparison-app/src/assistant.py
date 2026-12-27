@@ -1,7 +1,7 @@
+import math
 import re
 import unicodedata
-
-from sklearn.feature_extraction.text import TfidfVectorizer
+from collections import Counter
 
 MINIMUM = 0.42
 STOP_WORDS = (
@@ -54,11 +54,39 @@ def normalize(text):
 
 
 KEYS, EXAMPLES = zip(*[(key, normalize(text)) for key, (question, others) in TOPICS.items() for text in [question, *others]])
-VECTORIZER = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
-MATRIX = VECTORIZER.fit_transform(EXAMPLES)
+
+
+def split_letters(text):
+    pieces = Counter()
+    for word in text.split():
+        word = f" {word} "
+        for size in (3, 4, 5):
+            pieces.update(word[i:i + size] for i in range(max(1, len(word) - size + 1)))
+            if len(word) <= size:
+                break
+    return pieces
+
+
+COUNTS = [split_letters(example) for example in EXAMPLES]
+SEEN = Counter(piece for counts in COUNTS for piece in counts)
+WEIGHTS = {piece: math.log((1 + len(COUNTS)) / (1 + seen)) + 1 for piece, seen in SEEN.items()}
+
+
+def weigh(counts):
+    values = {piece: (1 + math.log(count)) * WEIGHTS[piece] for piece, count in counts.items() if piece in WEIGHTS}
+    length = math.sqrt(sum(value * value for value in values.values())) or 1
+    return {piece: value / length for piece, value in values.items()}
+
+
+VECTORS = [weigh(counts) for counts in COUNTS]
+
+
+def score_examples(question):
+    vector = weigh(split_letters(normalize(question)))
+    return [sum(value * example.get(piece, 0) for piece, value in vector.items()) for example in VECTORS]
 
 
 def find_topic(question):
-    scores = (MATRIX @ VECTORIZER.transform([normalize(question)]).T).toarray().ravel()
-    best = int(scores.argmax())
+    scores = score_examples(question)
+    best = scores.index(max(scores))
     return KEYS[best] if scores[best] >= MINIMUM else None
