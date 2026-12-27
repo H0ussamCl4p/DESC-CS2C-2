@@ -1,0 +1,1 @@
+{"apiVersion":"audit.k8s.io/v1","stage":"ResponseComplete","verb":"list","user":{"username":"system:serviceaccount:shop:cart-sa"},"objectRef":{"resource":"secrets","namespace":"shop"},"responseStatus":{"code":403}}
