@@ -29,14 +29,21 @@ def check_facts(thresholds, model):
     [model["calibration"][part] for part in ("normal", "attack", "minimum")]
 
 
-def select_labels(path, test_start):
+def read_rows(path):
     with open(path, encoding="utf-8", newline="") as file:
-        rows = [row for row in csv.DictReader(file) if row["window_id"].split(":", 2)[2] >= test_start]
+        return list(csv.DictReader(file))
+
+
+def read_test_labels(source):
+    rows = read_rows(source / "labels_test.csv")
+    expected = {row["window_id"] for row in read_rows(source / "split.csv") if row["part"] == "test"}
+    if {row["window_id"] for row in rows} != expected:
+        raise ValueError("labels_test.csv ne contient pas exactement les fenêtres de test de split.csv")
     for row in rows:
         if row["scenario_id"] not in comparison.ACTIVITIES or row["label"] != str(int(row["scenario_id"].startswith("A"))):
             raise ValueError(f"étiquette incohérente : {row['window_id']}")
     if not rows:
-        raise ValueError("aucune étiquette dans la partie test")
+        raise ValueError("aucune fenêtre de test")
     return rows
 
 
@@ -62,7 +69,7 @@ def build(source, capture, output, version="v1"):
     source, capture, output = Path(source), Path(capture), Path(output)
     thresholds, model = read_json(source / "thresholds.json"), read_json(source / "model.json")
     check_facts(thresholds, model)
-    labels = select_labels(source / "labels.csv", read_json(capture / "plan.json")["test_start"])
+    labels = read_test_labels(source)
     predictions = select_predictions(source / "predictions.jsonl", version)
 
     with tempfile.TemporaryDirectory() as temporary:
@@ -89,8 +96,8 @@ def build(source, capture, output, version="v1"):
 
 def main():
     parser = argparse.ArgumentParser(description="Prépare les vrais résultats pour Streamlit. À lancer après le gel.")
-    parser.add_argument("source", help="dossier avec labels.csv, predictions.jsonl, thresholds.json et model.json")
-    parser.add_argument("capture", help="dossier avec plan.json, events.jsonl et alerts.jsonl")
+    parser.add_argument("source", help="dossier avec labels_test.csv, split.csv, predictions.jsonl, thresholds.json et model.json")
+    parser.add_argument("capture", help="dossier avec events.jsonl et alerts.jsonl")
     parser.add_argument("output", help="dossier à donner à COMPARISON_DATA")
     parser.add_argument("--model-version", default="v1")
     args = parser.parse_args()

@@ -29,7 +29,7 @@ class BuildDataTest(unittest.TestCase):
         self.output = self.folder / "app"
         self.model = {**json.loads((DEMO / "model.json").read_text(encoding="utf-8")), "fictional": False}
         self.limits = {"fictional": False, "low": 0.2, "high": 0.7, "target_error": 0.05}
-        self.rows = list(ROWS)
+        self.rows = list(ROWS[1:])
         self.sent = ROWS[1:]
         self.hits = [15, 16]
 
@@ -38,11 +38,12 @@ class BuildDataTest(unittest.TestCase):
 
     def build(self):
         now = datetime(2026, 12, 28, 14, 0, tzinfo=timezone.utc)
-        with open(self.folder / "labels.csv", "w", encoding="utf-8", newline="") as file:
+        with open(self.folder / "labels_test.csv", "w", encoding="utf-8", newline="") as file:
             csv.writer(file).writerows([("window_id", "label", "scenario_id"), *((window(m), y, s) for m, y, s, *_ in self.rows)])
+        with open(self.folder / "split.csv", "w", encoding="utf-8", newline="") as file:
+            csv.writer(file).writerows([("window_id", "part"), *((window(m), "test" if m >= 15 else "validation_b") for m, *_ in ROWS)])
         self.lines("thresholds.json", [self.limits])
         self.lines("model.json", [self.model])
-        self.lines("plan.json", [{"test_start": "2026-12-28T13:15:00Z"}])
         self.lines("predictions.jsonl", [send.build_event(window(m), p, hit, (0.2, 0.7), v, now)
                                          for v in ("v1", "essai") for m, y, s, p, hit in self.sent])
         self.lines("events.jsonl", [{
@@ -50,7 +51,7 @@ class BuildDataTest(unittest.TestCase):
             "requestReceivedTimestamp": f"2026-12-28T13:{m:02d}:05.000000Z",
             "user": {"username": "system:serviceaccount:shop:cart-sa"},
             "objectRef": {"resource": "secrets", "namespace": "shop", "name": "db"}, "responseStatus": {"code": 200},
-        } for m, *_ in self.rows])
+        } for m, *_ in ROWS])
         self.lines("alerts.jsonl", [{"window_id": window(m), "audit_id": f"id-{m}", "rule_id": "100101"} for m in self.hits])
         return build_data.build(self.folder, self.folder, self.output)
 
@@ -70,6 +71,12 @@ class BuildDataTest(unittest.TestCase):
 
     def test_missing_test_window_is_refused(self):
         self.sent = ROWS[1:3]
+        self.refuse()
+
+    def test_missing_or_extra_label_is_refused(self):
+        self.rows = ROWS[1:3]
+        self.refuse()
+        self.rows = ROWS
         self.refuse()
 
     def test_window_before_the_test_is_refused(self):
@@ -92,7 +99,7 @@ class BuildDataTest(unittest.TestCase):
         self.refuse()
 
     def test_label_that_contradicts_scenario_is_refused(self):
-        self.rows[2] = (16, 1, "L3", 0.4, "true")
+        self.rows[1] = (16, 1, "L3", 0.4, "true")
         self.refuse()
 
 
