@@ -1,6 +1,6 @@
 # Synthèse du projet
 
-**État : brouillon du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). Les chiffres du test sont calculés par P5 et restent à confirmer par P4 (T24). Les numéros entre crochets renvoient aux [références](../references.md).
+**État : brouillon du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). P4 et P5 ont calculé séparément les chiffres du test et obtiennent les mêmes (T24). Les numéros entre crochets renvoient aux [références](../references.md).
 
 ## 1. Question et réponse
 

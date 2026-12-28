@@ -17,7 +17,7 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Tableau de bord Wazuh | fait par P3 et exporté. Le graphique des alertes ML est à venir |
 | Étiquettes, entraînement, seuils du modèle | faits, puis gelés avec le tag `freeze-v1`. Modèle retenu : Random Forest |
 | Envoi des prédictions et règle ML 100201 | faits et testés : 163 prédictions envoyées, 54 alertes ML dans Wazuh |
-| Évaluation sur le test | faite une seule fois, après le gel. Chiffres à confirmer par P4 |
+| Évaluation sur le test | faite une seule fois, après le gel. P4 et P5 ont calculé les mêmes chiffres séparément |
 
 ## Résultats
 
@@ -153,6 +153,8 @@ python jobs/ml-pipeline/score.py data/raw/capture/features.csv data/processed/al
 ```
 
 `train.py` ne lit pas la partie test. Il écrit le modèle, `model.json` et `thresholds.json`. `recount_r3.py` est utile seulement parce que notre capture a tourné avec X = 5, avant le choix de X = 2. La dernière commande se lance une seule fois, après le gel.
+
+L'évaluation de P4 est dans `jobs/ml-pipeline/evaluer_t24.py`, et ses résultats dans `data/processed/t24/`. Ce script se lance depuis un dossier qui contient `predictions.jsonl`, `labels_test.csv`, `scores.csv`, `thresholds.json` et `alerts.jsonl` (les alertes recomptées avec X = 2).
 
 **6. Écrire et publier les prédictions.**
 
