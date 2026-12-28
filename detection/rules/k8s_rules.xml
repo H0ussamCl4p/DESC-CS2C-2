@@ -44,17 +44,17 @@
     <group>k8s_denied,</group>
   </rule>
 
-  <!-- R3 : X = 5 refus en 60 s (provisoire) -->
+  <!-- R3 : X = 2 refus en 60 s, fixé sur l'entraînement -->
   <rule id='100107' level='8'><if_sid>100101</if_sid><field name='responseStatus.code'>^403$</field><description>R1 : list refuse sur les Secrets par $(user.username)</description><group>k8s_denied,</group></rule>
-  <rule id="100104" level="10" frequency="5" timeframe="60">
+  <rule id="100104" level="10" frequency="2" timeframe="60">
     <if_sid>100106,100107</if_sid>
     <if_matched_group>k8s_denied</if_matched_group>
     <same_field>user.username</same_field>
-    <description>R3 : au moins 5 refus 403 en 60 s pour $(user.username)</description>
+    <description>R3 : au moins 2 refus 403 en 60 s pour $(user.username)</description>
     <group>k8s_denied,</group>
   </rule>
 
-  <!-- R4 : Y = 10 lectures en 60 s (provisoire) -->
+  <!-- R4 : Y = 10 lectures en 60 s, fixé sur l'entraînement -->
   <rule id="100105" level="10" frequency="10" timeframe="60">
     <if_sid>100102,100103</if_sid>
     <if_matched_group>k8s_secret_read</if_matched_group>

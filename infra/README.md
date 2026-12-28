@@ -34,7 +34,7 @@ En une minute environ, ce test joue 7 situations dans le cluster et vérifie la 
 | 100101 | un compte a listé les Secrets (R1) |
 | 100107 | un compte a essayé de lister les Secrets, sans en avoir le droit (R1) |
 | 100103 | un compte a lu un Secret d'un autre namespace (R2) |
-| 100104 | un compte a reçu au moins 5 refus en 1 minute (R3) |
+| 100104 | un compte a reçu au moins 2 refus en 1 minute (R3) |
 | 100105 | un compte a lu au moins 10 Secrets en 1 minute (R4) |
 
 ## Faire son travail
