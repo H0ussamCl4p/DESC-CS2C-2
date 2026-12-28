@@ -13,7 +13,7 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 7 | [Tableau de bord](06-tableau-de-bord.md) | à compléter avec les vrais résultats |
 | 8 | [Infrastructure partagée](07-infrastructure-partagee.md) | prête |
 | 9 | [Collecte des journaux](08-collecte-des-journaux.md) | prête |
-| 10 | [Capture des données](09-capture.md) | à compléter à la fin de la capture |
+| 10 | [Capture des données](09-capture.md) | prête |
 | 11 | Résultats : Wazuh seul et Wazuh + ML | à écrire après le test final |
 
 La [synthèse demandée](10-synthese.md) est à part. C'est un brouillon : chaque valeur manquante porte la mention `À COMPLÉTER` et la tâche qui la fournit.

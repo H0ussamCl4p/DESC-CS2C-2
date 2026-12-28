@@ -39,7 +39,7 @@ La lecture d'une prédiction de test par Wazuh a réussi. Règle ML et essai de 
 
 ## 5. Données et protocole
 
-**Source.** Nos programmes jouent les scénarios en temps réel dans le cluster. La capture est prévue le 28 décembre 2026, de 11 h 39 à 13 h 39 UTC, avec 3 777 appels.
+**Source.** Nos programmes jouent les scénarios en temps réel dans le cluster. La capture a eu lieu le 28 décembre 2026, de 11 h 39 à 13 h 39 UTC, avec 3 777 appels.
 
 | Code | Scénario | Type |
 |---|---|---|
@@ -61,12 +61,12 @@ La lecture d'une prédiction de test par Wazuh a réussi. Règle ML et essai de 
 
 | Partie | Part | Usage | Fenêtres légitimes / attaques |
 |---|---|---|---|
-| Entraînement | 50 % | apprendre, fixer X et Y | `[À COMPLÉTER : nombre de fenêtres par classe, T17]` |
-| Validation A | 15 % | choisir le modèle et ses réglages | `[À COMPLÉTER : nombre de fenêtres par classe, T17]` |
-| Validation B | 15 % | calibrer les deux seuils | `[À COMPLÉTER : nombre de fenêtres par classe, T17]` |
-| Test | 20 % | évaluer une seule fois, après le gel des réglages | `[À COMPLÉTER : nombre de fenêtres par classe, T17]` |
+| Entraînement | 50 % | apprendre, fixer X et Y | 288 / 106 |
+| Validation A | 15 % | choisir le modèle et ses réglages | 77 / 32 |
+| Validation B | 15 % | calibrer les deux seuils | 88 / 30 |
+| Test | 20 % | évaluer une seule fois, après le gel des réglages | 163 au total, `[À COMPLÉTER : nombre de fenêtres par classe, T17]` |
 
-**Contrôle.** Une collecte ne doit pas être supposée complète [26]. Pendant une répétition de 5 minutes, les 188 appels envoyés ont été retrouvés dans Wazuh. Capture principale : `[À COMPLÉTER : appels envoyés, appels retrouvés et événements perdus, T16]`. Détails : [fiche capture](09-capture.md).
+**Contrôle.** Une collecte ne doit pas être supposée complète [26]. Pendant une répétition de 5 minutes, les 188 appels envoyés ont été retrouvés dans Wazuh. Pendant la capture principale, les 3 777 appels ont aussi été retrouvés, sans doublon, et Kubernetes n'a signalé aucune perte. Détails : [fiche capture](09-capture.md).
 
 ## 6. Règles de référence
 
