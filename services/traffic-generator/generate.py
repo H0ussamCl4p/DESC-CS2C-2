@@ -1,6 +1,8 @@
 """T9 : joue le trafic légitime (L1 à L5) et les attaques (A1 à A4) sur le cluster kind local.
 
+Avant de lancer : kubectl apply -f services/traffic-generator/t4-comptes.yaml
 Chaque appel à l'API ajoute une ligne dans execution_log.jsonl (contracts/FORMATS.md, section 3).
+Le fichier plan.json, écrit à côté, sert au découpage (T17).
 """
 import argparse
 import base64
@@ -55,8 +57,8 @@ A4_ACCOUNTS = [("shop", "orders-sa"), ("payments", "billing-sa"), ("hr", "portal
 # Outils utilisés aussi bien par le trafic normal que par les attaques.
 TOOL_AGENTS = ["curl/8.9.1", "python-requests/2.34.2"]
 TOOL_SHARE = 0.25
-# Une attaque A1, A2 ou A3 toutes les 45 secondes : au moins 19 fenêtres dans la validation B en 2 heures.
-ATTACK_EVERY = 45
+# Attaques A1 à A3 visées dans la validation B : il en faut au moins 19 pour calibrer.
+CALIBRATION_ATTACKS = 27
 SPLIT = {"train": 0.5, "validation_a": 0.15, "validation_b": 0.15, "test": 0.2}
 CONTEXT = "kind-desc"
 
@@ -187,7 +189,7 @@ def plan(seconds, seed):
     legitimate("L5", l5, list(OWN), 180, 480)
 
     # A4 : seulement dans les derniers 20 % (jeu de test), un compte après l'autre.
-    test_start = seconds * 0.8
+    test_start = seconds * (1 - SPLIT["test"])
     slot = (seconds - test_start) / len(A4_ACCOUNTS)
     slow = []
     for index, account in enumerate(A4_ACCOUNTS):
@@ -195,22 +197,24 @@ def plan(seconds, seed):
         slow.append((start, start + slot, account))
         runs.append(Run(start, "A4", account, agent(account), a4(rng, account, slot * 0.8)))
 
+    # Plus la capture est courte, plus les attaques sont rapprochées : de 40 à 120 secondes.
+    every = max(40, min(120, seconds * SPLIT["validation_b"] / CALIBRATION_ATTACKS))
     builders = {"A1": a1, "A2": a2, "A3": a3}
     order = []
-    free = dict.fromkeys(ACCOUNTS, 0)
+    last = dict.fromkeys(ACCOUNTS, -1)
     moment = 0
     while moment < seconds:
         if not order:
             order = rng.sample(sorted(builders), 3)
-        start = moment + rng.uniform(0, 5)
+        start = moment + rng.uniform(0, every * 0.6)
         # Pas deux attaques différentes en même temps sur un compte : l'étiquette serait ambiguë.
         busy = {account for low, high, account in slow if low - 60 <= start < high}
-        account = rng.choice([a for a in ACCOUNTS if a not in busy and free[a] <= start])
+        account = rng.choice([a for a in ACCOUNTS if a not in busy and last[a] < start // 60])
         scenario = order.pop()
         calls = builders[scenario](rng, account)
         runs.append(Run(start, scenario, account, agent(account), calls))
-        free[account] = start + calls[-1].offset + 60
-        moment += ATTACK_EVERY
+        last[account] = (start + calls[-1].offset) // 60
+        moment += every
 
     calls = [(run.start + call.offset, run, call) for run in runs for call in run.calls]
     return sorted((c for c in calls if c[0] < seconds), key=lambda c: c[0])
@@ -265,7 +269,7 @@ def write_plan(path, start, minutes, seed):
     def text(share):
         return (start + timedelta(minutes=minutes * share)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    content = {"run": f"p2-{seed}", "start": text(0), "end": text(1), "test_start": text(0.8), "split": SPLIT,
+    content = {"run": f"p2-{seed}", "start": text(0), "end": text(1), "test_start": text(1 - SPLIT["test"]), "split": SPLIT,
                "accounts": [":".join(account) for account in ACCOUNTS]}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
@@ -359,6 +363,8 @@ def main():
     print(f"{len(schedule)} appels prévus. Journal : {args.output}")
     print(f"Pour reprendre après une coupure : ajoutez --start {resume}")
     keep_awake()
+    if not args.start and args.output.exists():
+        sys.exit("Ce journal existe déjà : choisissez un autre --output, ou --start pour reprendre.")
     write_plan(args.output.parent / "plan.json", start, args.minutes, args.seed)
 
     recorder = Recorder(args.output)

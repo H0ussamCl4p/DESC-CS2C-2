@@ -72,7 +72,8 @@ python services/traffic-generator/generate.py --minutes 120
 ```
 
 - Le programme refuse tout autre cluster que `kind-desc` sur cet ordinateur. Ne pas appliquer `t4-comptes.yaml` sur le serveur partagé : des noms de comptes sont communs avec `src/environment.py`.
-- Il écrit `plan.json` et `execution_log.jsonl` dans `data/raw/locale/`, avec les mêmes formats que `capture.py`.
+- Il écrit `plan.json` et `execution_log.jsonl` dans `data/raw/locale/`, avec les mêmes formats que `capture.py`. Il refuse d'écraser un journal existant : `--start` reprend une capture coupée, `--output` en commence une autre.
+- Plus la capture est courte, plus les attaques sont rapprochées, de 120 à 40 secondes, pour garder assez de fenêtres dans la validation B.
 - **Les données de ce projet ne viennent pas de cette version**, mais de `capture.py`. Les deux captures ne doivent pas être mélangées.
 - Toutes les requêtes partent de la même adresse. La variable `new_ip` n'apporte donc presque rien ici.
 - Certains comptes ont un droit limité à des Secrets précis (`resourceNames`). Son traitement dans les variables RBAC reste à vérifier.
