@@ -18,6 +18,9 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Étiquettes, entraînement, seuils du modèle | faits, puis gelés avec le tag `freeze-v1`. Modèle retenu : Random Forest |
 | Envoi des prédictions et règle ML 100201 | faits et testés : 163 prédictions envoyées, 54 alertes ML dans Wazuh |
 | Évaluation sur le test | faite une seule fois, après le gel. Deux calculs séparés donnent les mêmes chiffres |
+| Cas où les décisions diffèrent | [43 cas analysés](docs/rapport/14-cas-differents.md), dont trois avec des captures de Wazuh |
+| Score chaque minute | fait. Essayé en direct sur une seule attaque : alerte ML en 49 secondes |
+| Haute disponibilité | [architecture proposée](docs/rapport/12-disponibilite.md), non déployée |
 
 ## Résultats
 

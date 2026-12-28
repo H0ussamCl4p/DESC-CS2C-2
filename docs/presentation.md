@@ -28,6 +28,10 @@ Sur les attaques connues du test :
 
 Le ML réduit surtout les fausses alertes. Il ne remplace pas les règles.
 
+Les deux configurations diffèrent sur 43 minutes d'activité : le ML améliore la décision dans 39 cas et la dégrade dans 4. Trois exemples avec des captures : [cas différents](rapport/14-cas-differents.md).
+
+Essai en direct : une attaque qu'aucune règle n'a vue a créé une alerte ML en 49 secondes. Cet essai unique n'est pas compté dans les résultats.
+
 ## Travail réalisé
 
 | Partie | Contenu |
@@ -73,6 +77,8 @@ Réponses détaillées sur l'architecture, les variables, l'entraînement, les r
 | Le ML perd-il des attaques ? | Oui, 3 sur l'ensemble du test. L'alerte Wazuh d'origine reste consultable. |
 | Et contre une attaque nouvelle ? | Pas de gain : l'attaque lente est trouvée 4 fois sur 18 dans les deux cas. |
 | Une règle de plus aurait-elle suffi ? | Pour la plupart des attaques gagnées, oui. Elle n'aurait pas réduit les fausses alertes. |
+| Est-ce que cela marche en direct ? | Oui, sur une attaque simulée : alerte ML en 49 secondes. Un seul essai, sans activité normale en direct. |
+| Pourquoi le modèle manque-t-il certaines attaques ? | Certaines ressemblent à un déploiement normal. C'est notre interprétation : nous n'avons pas mesuré l'effet de chaque variable. |
 | Les données sont-elles réelles ? | Le cluster et les journaux sont réels, les attaques sont simulées. Nos conclusions valent pour ces scénarios. |
 
 Voir aussi : [schémas UML et SysML](architecture.md), [synthèse](rapport/10-synthese.md), [README](../README.md).
