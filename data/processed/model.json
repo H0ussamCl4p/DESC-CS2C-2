@@ -1,0 +1,35 @@
+{
+  "fictional": false,
+  "split": {
+    "train": 0.5,
+    "validation_a": 0.15,
+    "validation_b": 0.15,
+    "test": 0.2
+  },
+  "models": [
+    {
+      "name": "Régression logistique",
+      "pr_auc": 0.8048,
+      "trials": 40,
+      "settings": "C = 1.1436, class_weight = None"
+    },
+    {
+      "name": "Random Forest",
+      "pr_auc": 0.8985,
+      "trials": 40,
+      "settings": "class_weight = balanced, max_depth = 8, max_features = None, min_samples_leaf = 1, n_estimators = 478"
+    }
+  ],
+  "chosen": "Random Forest",
+  "rbac": {
+    "without": 0.8365,
+    "with": 0.8985
+  },
+  "calibration": {
+    "normal": 88,
+    "attack": 30,
+    "minimum": 19
+  },
+  "seed": 42,
+  "sklearn": "1.10.0"
+}
