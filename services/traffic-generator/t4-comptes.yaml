@@ -1,0 +1,345 @@
+# T4 : namespaces, comptes de service, faux Secrets et droits RBAC (P2)
+# Tous les Secrets sont fictifs. À utiliser seulement sur le cluster kind local.
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: payments}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: hr}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: ops}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: cart-sa, namespace: shop}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: catalog-sa, namespace: shop}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: orders-sa, namespace: shop}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: billing-sa, namespace: payments}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: invoice-sa, namespace: payments}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: payroll-sa, namespace: hr}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: portal-sa, namespace: hr}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: deploy-sa, namespace: ops}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: backup-sa, namespace: ops}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: rotation-sa, namespace: ops}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: cart-db, namespace: shop}
+type: Opaque
+stringData: {value: FAUX-shop-cart-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: cart-api-key, namespace: shop}
+type: Opaque
+stringData: {value: FAUX-shop-cart-api-key}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: catalog-db, namespace: shop}
+type: Opaque
+stringData: {value: FAUX-shop-catalog-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: orders-db, namespace: shop}
+type: Opaque
+stringData: {value: FAUX-shop-orders-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: orders-queue, namespace: shop}
+type: Opaque
+stringData: {value: FAUX-shop-orders-queue}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: shop-tls-key, namespace: shop}
+type: Opaque
+stringData: {value: FAUX-shop-shop-tls-key}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: billing-db, namespace: payments}
+type: Opaque
+stringData: {value: FAUX-payments-billing-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: billing-bank-key, namespace: payments}
+type: Opaque
+stringData: {value: FAUX-payments-billing-bank-key}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: invoice-db, namespace: payments}
+type: Opaque
+stringData: {value: FAUX-payments-invoice-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: invoice-smtp, namespace: payments}
+type: Opaque
+stringData: {value: FAUX-payments-invoice-smtp}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: payroll-db, namespace: hr}
+type: Opaque
+stringData: {value: FAUX-hr-payroll-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: payroll-bank-key, namespace: hr}
+type: Opaque
+stringData: {value: FAUX-hr-payroll-bank-key}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: portal-db, namespace: hr}
+type: Opaque
+stringData: {value: FAUX-hr-portal-db}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: portal-session-key, namespace: hr}
+type: Opaque
+stringData: {value: FAUX-hr-portal-session-key}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: registry-login, namespace: ops}
+type: Opaque
+stringData: {value: FAUX-ops-registry-login}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: backup-storage-key, namespace: ops}
+type: Opaque
+stringData: {value: FAUX-ops-backup-storage-key}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: ci-token, namespace: ops}
+type: Opaque
+stringData: {value: FAUX-ops-ci-token}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: monitoring-token, namespace: ops}
+type: Opaque
+stringData: {value: FAUX-ops-monitoring-token}
+---
+# Droits limités : l'application lit seulement ses propres Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: cart-read, namespace: shop}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [cart-db, cart-api-key]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: cart-read, namespace: shop}
+subjects: [{kind: ServiceAccount, name: cart-sa, namespace: shop}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: cart-read}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: catalog-read, namespace: shop}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [catalog-db]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: catalog-read, namespace: shop}
+subjects: [{kind: ServiceAccount, name: catalog-sa, namespace: shop}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: catalog-read}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: invoice-read, namespace: payments}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [invoice-db, invoice-smtp]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: invoice-read, namespace: payments}
+subjects: [{kind: ServiceAccount, name: invoice-sa, namespace: payments}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: invoice-read}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: payroll-read, namespace: hr}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [payroll-db, payroll-bank-key]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: payroll-read, namespace: hr}
+subjects: [{kind: ServiceAccount, name: payroll-sa, namespace: hr}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: payroll-read}
+---
+# Droits trop larges, volontairement : un jeton volé donne accès à plus que nécessaire.
+# orders-sa lit et liste tout shop.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: orders-read, namespace: shop}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: orders-read, namespace: shop}
+subjects: [{kind: ServiceAccount, name: orders-sa, namespace: shop}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: orders-read}
+---
+# billing-sa lit tout payments et tout shop.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: desc-secret-reader}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: billing-read, namespace: payments}
+subjects: [{kind: ServiceAccount, name: billing-sa, namespace: payments}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-secret-reader}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: billing-read, namespace: shop}
+subjects: [{kind: ServiceAccount, name: billing-sa, namespace: payments}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-secret-reader}
+---
+# portal-sa lit tout hr et tout payments.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: portal-read, namespace: hr}
+subjects: [{kind: ServiceAccount, name: portal-sa, namespace: hr}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-secret-reader}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: portal-read, namespace: payments}
+subjects: [{kind: ServiceAccount, name: portal-sa, namespace: hr}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-secret-reader}
+---
+# Outils : deploy-sa (L2) et rotation-sa (L4) agissent dans les trois namespaces applicatifs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: desc-deploy}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: desc-rotation}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, update, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: deploy, namespace: shop}
+subjects: [{kind: ServiceAccount, name: deploy-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-deploy}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: rotation, namespace: shop}
+subjects: [{kind: ServiceAccount, name: rotation-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-rotation}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: deploy, namespace: payments}
+subjects: [{kind: ServiceAccount, name: deploy-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-deploy}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: rotation, namespace: payments}
+subjects: [{kind: ServiceAccount, name: rotation-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-rotation}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: deploy, namespace: hr}
+subjects: [{kind: ServiceAccount, name: deploy-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-deploy}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: rotation, namespace: hr}
+subjects: [{kind: ServiceAccount, name: rotation-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-rotation}
+---
+# backup-sa (L3) lit et liste les Secrets de tout le cluster.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: desc-backup}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: desc-backup}
+subjects: [{kind: ServiceAccount, name: backup-sa, namespace: ops}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: desc-backup}

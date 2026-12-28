@@ -61,11 +61,30 @@ Les attaques utilisent le vrai jeton d'un des dix comptes, pendant que son activ
 
 La même graine redonne exactement le même plan. Le journal contient aussi les étiquettes de la partie test : elles ne servent qu'après le gel.
 
+## Version locale, écrite par P2
+
+`generate.py` joue les mêmes types de scénarios sur le cluster kind d'un ordinateur, sans serveur AWS. Ses comptes, Secrets et droits sont dans `t4-comptes.yaml`. Il faut `kubectl` et l'installation locale, `python infra/setup.py` :
+
+```powershell
+$env:KUBECONFIG = "$PWD\infra\runtime\kubeconfig"
+kubectl apply -f services/traffic-generator/t4-comptes.yaml
+python services/traffic-generator/generate.py --minutes 120
+```
+
+- Le programme refuse tout autre cluster que `kind-desc` sur cet ordinateur. Ne pas appliquer `t4-comptes.yaml` sur le serveur partagé : des noms de comptes sont communs avec `src/environment.py`.
+- Il écrit `plan.json` et `execution_log.jsonl` dans `data/raw/locale/`, avec les mêmes formats que `capture.py`.
+- **Les données de ce projet ne viennent pas de cette version**, mais de `capture.py`. Les deux captures ne doivent pas être mélangées.
+- Toutes les requêtes partent de la même adresse. La variable `new_ip` n'apporte donc presque rien ici.
+- Certains comptes ont un droit limité à des Secrets précis (`resourceNames`). Son traitement dans les variables RBAC reste à vérifier.
+
+Essai du 28 décembre 2026 : 2 minutes sur un cluster kind local, 65 appels sur 65 retrouvés dans le journal d'audit, sans erreur. Le passage par Wazuh en local n'a pas été essayé.
+
 ## Code
 
 | Fichier | Rôle |
 |---|---|
 | `capture.py` | prépare le cluster, lance, récupère ou arrête |
+| `generate.py`, `t4-comptes.yaml` | version locale de P2 : scénarios, puis comptes et droits |
 | `src/environment.py` | namespaces, comptes, droits, faux Secrets |
 | `src/schedule.py` | scénarios et plan de la capture |
 | `src/play.py` | joue le plan à l'heure prévue et écrit le journal |
