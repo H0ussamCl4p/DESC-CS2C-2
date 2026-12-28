@@ -1,6 +1,8 @@
 """T9 : joue le trafic légitime (L1 à L5) et les attaques (A1 à A4) sur le cluster kind local.
 
+Avant de lancer : kubectl apply -f services/traffic-generator/t4-comptes.yaml
 Chaque appel à l'API ajoute une ligne dans execution_log.jsonl (contracts/FORMATS.md, section 3).
+Le fichier plan.json, écrit à côté, sert au découpage (T17).
 """
 import argparse
 import base64
@@ -20,7 +22,8 @@ from urllib.parse import urlparse
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "data" / "raw" / "execution_log.jsonl"
+OUTPUT = ROOT / "data" / "raw" / "capture-p2" / "execution_log.jsonl"
+SPLIT = {"train": 0.5, "validation_a": 0.15, "validation_b": 0.15, "test": 0.2}
 
 # Mêmes noms que dans t4-comptes.yaml.
 SECRETS = {
@@ -53,8 +56,8 @@ READABLE = {
 }
 A4_ACCOUNTS = [("shop", "orders-sa"), ("payments", "billing-sa"), ("hr", "portal-sa")]
 ATTACK_AGENTS = ["curl/8.9.1", "python-requests/2.34.2"]
-# Une attaque A1, A2 ou A3 par tranche de 2 minutes : environ 27 dans la validation B (54 min).
-ATTACK_EVERY = 120
+# Attaques A1 à A3 visées dans la validation B : il en faut au moins 19 pour calibrer.
+CALIBRATION_ATTACKS = 27
 
 # Un appel : décalage en secondes depuis le début du scénario, méthode, chemin, corps JSON.
 Call = namedtuple("Call", "offset method path body")
@@ -181,7 +184,7 @@ def plan(seconds, seed):
     legitimate("L5", l5, list(OWN), 180, 480)
 
     # A4 : seulement dans les derniers 20 % (jeu de test), un compte après l'autre.
-    test_start = seconds * 0.8
+    test_start = seconds * (1 - SPLIT["test"])
     slot = (seconds - test_start) / len(A4_ACCOUNTS)
     slow = []
     for index, account in enumerate(A4_ACCOUNTS):
@@ -189,20 +192,25 @@ def plan(seconds, seed):
         slow.append((start, start + slot, account))
         runs.append(Run(start, "A4", account, agent(account), a4(rng, account, slot * 0.8)))
 
+    # Plus la capture est courte, plus les attaques sont rapprochées : de 40 à 120 secondes.
+    every = max(40, min(120, seconds * SPLIT["validation_b"] / CALIBRATION_ATTACKS))
     builders = {"A1": a1, "A2": a2, "A3": a3}
+    last = dict.fromkeys(ACCOUNTS, -1)
     order = []
     moment = 0
     while moment < seconds:
         if not order:
             order = rng.sample(sorted(builders), 3)
-        start = moment + rng.uniform(0, ATTACK_EVERY - 40)
+        start = moment + rng.uniform(0, every * 0.6)
         # Pas deux attaques différentes en même temps sur un compte : l'étiquette serait ambiguë.
         busy = {account for low, high, account in slow if low - 60 <= start < high}
-        account = rng.choice([a for a in ACCOUNTS if a not in busy])
+        account = rng.choice([a for a in ACCOUNTS if a not in busy and last[a] < start // 60])
         scenario = order.pop()
         user_agent = rng.choice([agent(account), rng.choice(ATTACK_AGENTS)])
-        runs.append(Run(start, scenario, account, user_agent, builders[scenario](rng, account)))
-        moment += ATTACK_EVERY
+        calls = builders[scenario](rng, account)
+        last[account] = (start + calls[-1].offset) // 60
+        runs.append(Run(start, scenario, account, user_agent, calls))
+        moment += every
 
     calls = [(run.start + call.offset, run, call) for run in runs for call in run.calls]
     return sorted((c for c in calls if c[0] < seconds), key=lambda c: c[0])
@@ -314,6 +322,15 @@ def parse_time(text):
     return moment.astimezone(timezone.utc)
 
 
+def write_plan(path, start, minutes, seed):
+    def text(share):
+        return (start + timedelta(minutes=minutes * share)).isoformat().replace("+00:00", "Z")
+
+    plan_file = {"run": f"p2-{seed}", "start": text(0), "end": text(1), "test_start": text(1 - SPLIT["test"]),
+                 "split": SPLIT, "accounts": [":".join(account) for account in ACCOUNTS], "seed": seed}
+    path.write_text(json.dumps(plan_file, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
@@ -341,7 +358,10 @@ def main():
     print(f"Pour reprendre après une coupure : ajoutez --start {resume}")
     keep_awake()
 
+    if not args.start and args.output.exists():
+        sys.exit("Ce journal existe déjà : choisissez un autre --output, ou --start pour reprendre.")
     recorder = Recorder(args.output)
+    write_plan(args.output.parent / "plan.json", start, args.minutes, args.seed)
     next_status = time.monotonic() + 300
     with ThreadPoolExecutor(max_workers=16) as pool:
         try:
