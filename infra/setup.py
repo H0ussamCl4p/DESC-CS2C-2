@@ -219,12 +219,28 @@ def check_chain(env):
         raise SetupError("La chaîne ne fonctionne pas. Lancer : python infra/setup.py logs")
 
 
+def add_archives_view(env):
+    login = b64encode(f"{env['WAZUH_INDEXER_USER']}:{env['WAZUH_INDEXER_PASSWORD']}".encode()).decode()
+    pattern = {"attributes": {"title": "wazuh-archives-*", "timeFieldName": "timestamp"}}
+    request = urllib.request.Request(
+        "https://localhost:5601/api/saved_objects/index-pattern/wazuh-archives-*?overwrite=true",
+        json.dumps(pattern).encode(),
+        {"Content-Type": "application/json", "osd-xsrf": "true", "Authorization": f"Basic {login}"},
+    )
+    try:
+        urllib.request.urlopen(request, context=ssl._create_unverified_context(), timeout=30).close()
+    except OSError as error:
+        raise SetupError(f"La vue des archives n'a pas été créée : {error}") from None
+
+
 def install(dashboard=False):
     check_machine()
     env = prepare_env()
     start_wazuh(dashboard)
     start_cluster()
     check_chain(env)
+    if dashboard:
+        add_archives_view(env)
     screen = ("https://localhost:5601  (utilisateur admin, mot de passe WAZUH_INDEXER_PASSWORD dans .env)" if dashboard
               else "actif, sans écran. Pour l'écran : python infra/setup.py dashboard")
     print("\nTout fonctionne.\n"

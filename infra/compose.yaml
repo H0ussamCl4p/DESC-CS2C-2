@@ -68,6 +68,7 @@ services:
       API_PASSWORD: ${WAZUH_API_PASSWORD:?}
     volumes:
       - ./wazuh/manager.conf:/wazuh-config-mount/etc/ossec.conf:ro
+      - ./wazuh/local_internal_options.conf:/wazuh-config-mount/etc/local_internal_options.conf:ro
       - ./wazuh/archives.sh:/entrypoint-scripts/archives.sh:ro
       - ../detection/rules:/wazuh-config-mount/etc/rules:ro
       - ./runtime/audit:/var/log/k8s-audit:ro
@@ -87,6 +88,8 @@ services:
     image: wazuh/wazuh-dashboard:4.14.12
     profiles: [dashboard]
     hostname: wazuh.dashboard
+    labels:
+      desc.config: ${DESC_CONFIG:-}
     depends_on:
       manager:
         condition: service_healthy

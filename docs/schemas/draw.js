@@ -129,10 +129,10 @@ function drawServer() {
 
   for (const y of [195, 330, 465]) s.line(338, y, 440, 330);
   s.arrow(440, 330, 592, 330);
-  s.text(516, 300, "tunnel SSH", { size: 23, align: "center" });
-  s.text(516, 365, "clé et adresse", { size: 20, color: MUTED, align: "center" });
-  s.text(516, 390, "autorisées", { size: 20, color: MUTED, align: "center" });
-  s.text(40, 570, "Wazuh n'est pas visible sur Internet : seul SSH est ouvert.", { size: 22, color: MUTED });
+  s.text(516, 300, "HTTPS", { size: 23, align: "center" });
+  s.text(516, 365, "mot de passe", { size: 20, color: MUTED, align: "center" });
+  s.text(516, 390, "et adresse autorisée", { size: 20, color: MUTED, align: "center" });
+  s.text(40, 570, "Seules les adresses autorisées peuvent se connecter.", { size: 22, color: MUTED });
   s.save("serveur.svg", "Serveur partagé et accès de l'équipe");
 }
 

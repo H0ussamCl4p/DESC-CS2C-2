@@ -1,0 +1,31 @@
+name: desc-web
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "9443:9443", "6443:6443"]
+    environment:
+      DESC_HOST: ${DESC_HOST:?}
+      DESC_LOGIN: ${DESC_LOGIN:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../runtime/kube-ca.crt:/kube-ca.crt:ro
+      - wazuh-certs:/certs:ro
+      - caddy-data:/data
+    networks: [wazuh, kind]
+    mem_limit: 128m
+
+networks:
+  wazuh:
+    name: desc-wazuh
+    external: true
+  kind:
+    name: kind
+    external: true
+
+volumes:
+  wazuh-certs:
+    name: desc-wazuh_certs
+    external: true
+  caddy-data:

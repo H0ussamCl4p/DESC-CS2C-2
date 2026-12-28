@@ -16,6 +16,7 @@ NAME = "desc-wazuh"
 KEY = Path.home() / ".ssh" / "desc-aws"
 TAGS = f"Tags=[{{Key=Name,Value={NAME}}}]"
 PORTS = ["5601", "9200", "16443"]
+TEAM_PORTS = [443, 9443, 6443]
 FILES = ["infra", "detection", "jobs", "libs", "contracts", "services", "tests"]
 PREPARE = """set -e
 sudo cloud-init status --wait >/dev/null || true
@@ -35,6 +36,34 @@ command -v kubectl >/dev/null || {
 echo 'export KUBECONFIG=/home/ubuntu/desc/infra/runtime/kubeconfig' | sudo tee /etc/profile.d/desc.sh >/dev/null
 docker image rm wazuh/wazuh-manager:4.14.12 wazuh/wazuh-indexer:4.14.12 >/dev/null 2>&1 || true
 docker builder prune -af >/dev/null
+"""
+WEB = """set -e
+cd ~/desc/infra
+password=$(grep ^WAZUH_TEAM_PASSWORD= ../.env | cut -d= -f2)
+docker cp -q desc-control-plane:/etc/kubernetes/pki/ca.crt runtime/kube-ca.crt
+chmod 644 runtime/kube-ca.crt
+export KUBECONFIG=runtime/kubeconfig
+kubectl create serviceaccount equipe -n kube-system --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+kubectl create clusterrolebinding equipe --clusterrole=cluster-admin --serviceaccount=kube-system:equipe \
+  --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+umask 077
+cat > runtime/equipe.env <<EOF
+WAZUH_URL=https://@@
+WAZUH_INDEXER_URL=https://@@:9443
+WAZUH_INDEXER_USER=equipe
+WAZUH_INDEXER_PASSWORD=$password
+WAZUH_INDEXER_VERIFY=true
+KUBE_URL=https://@@:6443
+KUBE_TOKEN=$(kubectl create token equipe -n kube-system --duration=72h)
+EOF
+export DESC_HOST=@@ DESC_LOGIN=$(printf 'equipe:%s' "$password" | base64 -w0)
+docker compose -f web/compose.yaml up -d --force-recreate --quiet-pull
+for i in $(seq 45); do
+  curl -sf -o /dev/null --resolve @@:443:127.0.0.1 https://@@/app/login && exit 0
+  sleep 2
+done
+docker compose -f web/compose.yaml logs --tail 20
+exit 1
 """
 
 
@@ -141,48 +170,54 @@ def tunnel():
     subprocess.run([*ssh_command(server, "-N", *forwards)])
 
 
-def member(name, key_file, address):
-    if not re.fullmatch(r"[a-z0-9-]{1,20}", name):
-        raise AwsError("Le nom doit contenir seulement des minuscules, des chiffres et des tirets.")
-    key = Path(key_file).read_text(encoding="utf-8").strip()
-    if not re.fullmatch(r"(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256) [A-Za-z0-9+/=]+( [\w.@-]+)?", key):
-        raise AwsError("Ce fichier n'est pas une clé publique SSH. Il doit finir par .pub")
+def member(name, address):
+    if not re.fullmatch(r"[a-z0-9-]{1,20}", name or ""):
+        raise AwsError("Ajouter --name, en minuscules, chiffres et tirets.")
     try:
-        address = f"{ipaddress.IPv4Address(address)}/32"
+        address = f"{ipaddress.IPv4Address(address)}/32" if address else my_address()
     except ValueError:
         raise AwsError(f"Adresse IPv4 invalide : {address}") from None
+    group = find_group()
+    rules = aws("ec2", "describe-security-group-rules", "--filters", f"Name=group-id,Values={group}")
+    old = [rule["SecurityGroupRuleId"] for rule in rules["SecurityGroupRules"]
+           if not rule["IsEgress"] and rule.get("Description") == name]
+    if old:
+        aws("ec2", "revoke-security-group-ingress", "--group-id", group, "--security-group-rule-ids", *old)
+    for port in TEAM_PORTS:
+        open_port(group, port, address, name)
     server = wait_ready()
-    ports = ",".join(f'permitopen="localhost:{port}"' for port in PORTS)
-    line = f"restrict,port-forwarding,{ports} {' '.join(key.split()[:2])} {name}"
-    script = f"""set -e
-id equipe >/dev/null 2>&1 || sudo useradd --create-home --shell /usr/sbin/nologin equipe
-sudo install -d -m 700 -o equipe -g equipe /home/equipe/.ssh
-sudo touch /home/equipe/.ssh/authorized_keys
-sudo sed -i '/ {name}$/d' /home/equipe/.ssh/authorized_keys
-echo '{line}' | sudo tee -a /home/equipe/.ssh/authorized_keys >/dev/null
-sudo chown equipe:equipe /home/equipe/.ssh/authorized_keys
-sudo chmod 600 /home/equipe/.ssh/authorized_keys
-"""
-    if remote(server, script):
-        raise AwsError("L'ajout du membre a échoué.")
-    allow(address)
-    share(server)
-    forwards = " ".join(f"-L {port}:localhost:{port}" for port in PORTS)
-    print(f"Accès créé pour {name}. Envoyer en privé les fichiers de infra/runtime/equipe, avec cette commande :\n"
-          f"ssh -N {forwards} equipe@{server['PublicIpAddress']}")
+    host = host_name(server)
+    (ROOT / "infra" / "runtime").mkdir(parents=True, exist_ok=True)
+    output = ROOT / "infra" / "runtime" / "equipe.env"
+    output.write_text(read_remote(server, "cat ~/desc/infra/runtime/equipe.env"), encoding="utf-8")
+    print(f"Accès ouvert pour {name}.\n  Lien : https://{host}\n  Fichier à envoyer en privé : {output}")
 
 
-def share(server):
-    folder = ROOT / "infra" / "runtime" / "equipe"
-    folder.mkdir(parents=True, exist_ok=True)
-    files = {"kubeconfig": "cat ~/desc/infra/runtime/kubeconfig", "env": "grep ^WAZUH_TEAM_PASSWORD= ~/desc/.env"}
-    content = {name: subprocess.run([*ssh_command(server), command], capture_output=True, text=True, check=True).stdout
-               for name, command in files.items()}
-    password = content["env"].strip().split("=", 1)[1]
-    (folder / "kubeconfig").write_text(content["kubeconfig"], encoding="utf-8")
-    (folder / "equipe.env").write_text(
-        "WAZUH_INDEXER_URL=https://localhost:9200\nWAZUH_INDEXER_USER=equipe\n"
-        f"WAZUH_INDEXER_PASSWORD={password}\nWAZUH_INDEXER_VERIFY=false\n", encoding="utf-8")
+def open_port(group, port, address, name):
+    rule = f"IpProtocol=tcp,FromPort={port},ToPort={port},IpRanges=[{{CidrIp={address},Description={name}}}]"
+    aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--ip-permissions", rule)
+
+
+def host_name(server):
+    return f"{server['PublicIpAddress'].replace('.', '-')}.sslip.io"
+
+
+def read_remote(server, command):
+    result = subprocess.run([*ssh_command(server), command], capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        raise AwsError(f"Lancer d'abord : python infra/aws.py web\n{result.stderr}")
+    return result.stdout
+
+
+def web():
+    server = wait_ready()
+    send(server)
+    group = find_group()
+    rule = "IpProtocol=tcp,FromPort=80,ToPort=80,IpRanges=[{CidrIp=0.0.0.0/0,Description=certificat}]"
+    aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--ip-permissions", rule, check=False)
+    if remote(server, WEB.replace("@@", host_name(server))):
+        raise AwsError("L'ouverture de l'accès HTTPS a échoué. Lancer d'abord : python infra/aws.py dashboard")
+    print("Accès HTTPS prêt. Ajouter un membre : python infra/aws.py member --name p3 --address 1.2.3.4")
 
 
 def stop():
@@ -213,17 +248,14 @@ def main():
     actions = {
         "create": create, "install": lambda: install("install"), "dashboard": lambda: install("dashboard"),
         "rules": lambda: install("rules"), "access": lambda: allow(my_address()),
-        "member": lambda: member(options.name, options.key, options.address),
+        "web": web, "member": lambda: member(options.name, options.address),
         "tunnel": tunnel, "stop": stop, "delete": delete,
     }
     parser = argparse.ArgumentParser(description="Serveur AWS partagé pour Wazuh et le cluster")
     parser.add_argument("action", choices=actions)
     parser.add_argument("--name", help="nom du membre à ajouter")
-    parser.add_argument("--key", help="fichier .pub du membre")
-    parser.add_argument("--address", help="adresse IPv4 publique du membre")
+    parser.add_argument("--address", help="adresse IPv4 publique du membre, la vôtre par défaut")
     options = parser.parse_args()
-    if options.action == "member" and not (options.name and options.key and options.address):
-        parser.error("member demande --name, --key et --address")
     try:
         actions[options.action]()
     except AwsError as error:
