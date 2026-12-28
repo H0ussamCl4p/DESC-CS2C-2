@@ -104,12 +104,12 @@ streamlit run services/comparison-app/src/app.py
 
 | Dossier | Fichiers attendus |
 |---|---|
-| `data/processed` | `labels.csv`, `predictions.jsonl`, `thresholds.json`, `model.json` |
-| `data/raw/capture` | `plan.json`, `events.jsonl`, `alerts.jsonl` |
+| `data/processed` | `labels_test.csv` et `split.csv`, écrits par `make_labels.py`, `predictions.jsonl`, `thresholds.json`, `model.json` |
+| `data/raw/capture` | `events.jsonl`, `alerts.jsonl` |
 
-Le programme garde seulement la partie test et crée aussi `evidence.jsonl`. Il n'écrit rien si :
+P2 garde `labels_test.csv` et le donne après le gel. Le programme crée aussi `evidence.jsonl`. Il n'écrit rien si :
 
-- une fenêtre de test n'a pas de prédiction, ou l'inverse ;
+- une fenêtre de test n'a pas d'étiquette ou de prédiction, ou l'inverse ;
 - une décision ne correspond pas aux seuils ;
 - `baseline_hit` ne correspond pas aux alertes Wazuh ;
 - `thresholds.json` ou `model.json` ne contient pas `"fictional": false`.
