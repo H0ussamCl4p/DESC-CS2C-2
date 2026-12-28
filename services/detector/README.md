@@ -2,9 +2,9 @@
 
 Responsable : P5 (envoi), P4 (score). Tâches : T22.
 
-`src/send.py` applique les deux seuils aux scores du modèle et ajoute les prédictions au fichier lu par Wazuh. L'envoi se fait par lot, comme le sujet le permet. Le calcul automatique chaque minute n'est pas encore écrit.
+`src/send.py` applique les deux seuils aux scores du modèle et ajoute les prédictions au fichier lu par Wazuh. L'envoi se fait par lot, comme le sujet le permet. Il n'y a pas de calcul automatique chaque minute.
 
-Ne pas le lancer sur la période de test avant le gel.
+Le 28 décembre 2026, après le gel, 163 prédictions ont été envoyées à Wazuh. Les 54 dont la décision est `alert` ont créé 54 alertes ML.
 
 ## Utiliser
 
@@ -18,7 +18,7 @@ python services/detector/src/send.py scores.csv thresholds.json predictions.json
 | `thresholds.json` | `low` et `high` |
 | `predictions.jsonl` | sortie, format 4 de `contracts/FORMATS.md` |
 
-`scores.csv` et `thresholds.json` sont des propositions : P4 doit les valider.
+`score.py` écrit `scores.csv` et `train.py` écrit `thresholds.json`. Ces deux scripts de P4 sont dans `jobs/ml-pipeline/`.
 
 `baseline_hit` vaut `true` si une des règles 100101, 100103, 100104, 100105 ou 100107 s'est déclenchée pendant la fenêtre.
 
@@ -58,7 +58,7 @@ Si `low` dépasse `high`, leur milieu devient le seuil unique : alerte à partir
 
 ## Collecte dans Wazuh
 
-Déjà réglée dans `infra/wazuh/manager.conf`. La règle ML (T23) reste à faire.
+Déjà réglée dans `infra/wazuh/manager.conf`. La règle ML 100201, dans `detection/rules/ml_rules.xml`, crée une alerte de niveau 12 si `decision` vaut `alert`.
 
 ```xml
 <localfile>

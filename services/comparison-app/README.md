@@ -10,10 +10,9 @@ Compare les deux configurations, affiche des exemples d'alertes et montre l'effe
 |---|---|
 | Accueil | faite |
 | Vue 3D | faite, sur les vrais événements de Wazuh |
-| Comparaison | faite, sur données fictives |
-| Alertes | faite, sur données fictives ; lecture directe de Wazuh à venir (T26) |
-| Seuils | faite, sur données fictives |
-| Modèle | faite, sur données fictives |
+| Comparaison, Alertes, Seuils, Modèle | faites et vérifiées avec les vrais résultats du test |
+
+Les vrais résultats ne sont pas dans le dépôt. Sans eux, ces quatre pages montrent des données fictives et l'indiquent. Pour les afficher : [Afficher les vrais résultats](#afficher-les-vrais-résultats). La page Alertes lit des fichiers extraits de Wazuh ; seule la vue 3D lit Wazuh en direct.
 
 ## Lancer
 
@@ -88,13 +87,13 @@ Pour un autre dossier, définir la variable `COMPARISON_DATA`. Il doit contenir 
 | `evidence.jsonl` | par fenêtre : `window_id`, `rules` (R1 à R4) et `events` (`time`, `verb`, `resource`, `namespace`, `name`, `code`) |
 | `model.json` | découpage des données, modèles comparés, effet des droits RBAC, taille du calibrage et `fictional` |
 
-`thresholds.json`, `evidence.jsonl` et `model.json` sont des propositions : P4 doit les valider avant leur ajout aux formats communs. Les deux derniers sont facultatifs : sans eux, la page concernée affiche le reste.
+`train.py`, de P4, écrit `thresholds.json` et `model.json` dans ce format. `evidence.jsonl` et `model.json` sont facultatifs : sans eux, la page concernée affiche le reste.
 
 La mention « Données fictives » disparaît seulement si `fictional` vaut `false` dans `thresholds.json` et dans `model.json`.
 
 ## Afficher les vrais résultats
 
-À lancer une seule fois, après le gel :
+Après le gel et le calcul des prédictions :
 
 ```powershell
 mkdir data/raw/evaluation
@@ -119,7 +118,7 @@ P2 garde `labels_test.csv` et le donne après le gel. Le programme crée aussi `
 - `baseline_hit` ne correspond pas aux alertes Wazuh ;
 - `thresholds.json` ou `model.json` ne contient pas `"fictional": false`.
 
-Essayé avec les événements et les alertes d'une vraie répétition de 5 minutes, et des scores inventés pour l'essai. Le modèle n'existait pas encore.
+Lancé le 28 décembre 2026 avec les 163 fenêtres du test et les prédictions du modèle gelé. P4 obtient les mêmes chiffres avec `jobs/ml-pipeline/evaluer_t24.py`.
 
 ## Créer `evidence.jsonl` seul
 
@@ -162,7 +161,7 @@ La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les 
 - Règles Wazuh : alerte si `baseline_hit` vaut `"true"`. Wazuh + ML : alerte si `decision` vaut `alert`.
 - Précision : attaques détectées / alertes. Rappel : attaques détectées / attaques.
 - La page n'affiche pas les codes du cahier des charges. « Attaques connues » : A1 à A3 et L1 à L5. « Attaque nouvelle » : A4, absent de l'entraînement. Cette vue ne contient que des attaques, donc la précision et les fausses alertes sont sans objet.
-- Page Seuils : note au-dessus de la limite haute, alerte ; entre les deux, la règle Wazuh décide ; en dessous, pas d'alerte. Si la limite basse dépasse la haute, leur milieu devient la limite unique. P4 doit appliquer la même règle.
+- Page Seuils : note au-dessus de la limite haute, alerte ; entre les deux, la règle Wazuh décide ; en dessous, pas d'alerte. Si la limite basse dépasse la haute, leur milieu devient la limite unique. `send.py` applique la même règle. Avec nos seuils gelés, 0,17 et 0,46, ce cas ne se présente pas.
 - La page refuse les fichiers dont les fenêtres sont différentes ou en double.
 
 ## Mise en page

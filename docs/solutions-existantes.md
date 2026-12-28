@@ -21,18 +21,18 @@ Sources lues le 27 décembre 2026. Ce tableau compare des fonctions documentées
 
 Aucun point n'est nouveau seul. C'est leur réunion, dans un projet libre et reproductible, qui fait notre apport. Nous n'avons pas trouvé d'équivalent, mais notre recherche était courte.
 
-1. **Une question mesurée.** Wazuh seul et Wazuh + ML sont jugés sur les mêmes minutes, avec les mêmes étiquettes. Un résultat sans gain sera publié aussi.
+1. **Une question mesurée.** Wazuh seul et Wazuh + ML sont jugés sur les mêmes minutes, avec les mêmes étiquettes. Les résultats sans gain sont publiés aussi : le ML n'aide pas contre l'attaque lente.
 2. **Un modèle qui peut hésiter.** Deux seuils calibrés : si le modèle n'est pas sûr, la règle Wazuh décide et le cas est à vérifier.
 3. **Une attaque nouvelle.** Le vol lent est absent de l'entraînement et présenté à part.
-4. **Les droits RBAC.** Leur effet est mesuré, avec et sans ces variables.
+4. **Les droits RBAC.** Leur effet est mesuré sur la validation, avec et sans ces variables.
 5. **Un ordre du temps respecté.** Le modèle est testé sur des données plus récentes que celles de l'entraînement.
 6. **Une page lisible par tous.** Un assistant local explique les résultats sans inventer de réponse.
 
-Les points 1 à 5 décrivent le protocole prévu. Ils seront vrais une fois la capture et le test terminés.
+Les points 1 à 5 ont été appliqués pendant la capture et le test du 28 décembre 2026. Voir la [synthèse](rapport/10-synthese.md).
 
-## Mesure possible sur nos données
+## Mesure non réalisée
 
-GuardDuty ne peut pas être testé : il demande un cluster EKS. En revanche, la logique de trois règles publiques peut être appliquée à nos minutes de test :
+GuardDuty ne peut pas être testé : il demande un cluster EKS. La logique de trois règles publiques aurait pu être appliquée à nos minutes de test :
 
 | Référence | Alerte si, dans la minute |
 |---|---|
@@ -40,4 +40,4 @@ GuardDuty ne peut pas être testé : il demande un cluster EKS. En revanche, la 
 | Falco | le compte lit un Secret (`get`), avec succès ou non |
 | Elastic | le compte de service fait un `get` ou un `list` sur un Secret |
 
-Ces règles doivent être écrites avant le gel et ne plus changer ensuite. Ce serait une comparaison avec leur logique, pas avec les produits complets, qui se règlent et s'enrichissent.
+Ces règles devaient être écrites avant le gel, et elles ne l'ont pas été. Les ajouter après avoir vu les résultats du test serait moins rigoureux. C'est une suite possible, sur une nouvelle capture. Elle comparerait leur logique, pas les produits complets, qui se règlent et s'enrichissent.
