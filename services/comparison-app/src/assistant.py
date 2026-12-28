@@ -13,6 +13,8 @@ STOP_WORDS = (
 TOPICS = {
     "desc": ("Qu'est-ce que DESC ?", ["que signifie desc", "but du projet", "objectif du projet", "c est quoi ce projet", "auteurs du projet", "equipe"]),
     "page": ("Que montre la comparaison ?", ["que montre cette page", "a quoi sert cette page", "page comparaison", "tableau de bord", "resume la page", "je ne comprends rien", "aide", "bonjour"]),
+    "twin": ("Que montre la vue 3D ?", ["vue 3d", "page 3d", "architecture 3d", "points qui bougent", "points orange", "jumeau numerique"]),
+    "aws": ("Où tourne le projet ?", ["aws", "amazon", "region irlande", "zone de disponibilite", "datacenter", "ou est le serveur"]),
     "alerts": ("Que montre la page Alertes ?", ["page alertes", "liste des alertes", "exemples d alertes", "journal du compte"]),
     "thresholds": ("Que montre la page Seuils ?", ["page seuils", "deplacer les limites", "changer les limites", "limite haute limite basse"]),
     "model": ("Que montre la page Modèle ?", ["page modele", "choix du modele", "pr auc", "droits rbac"]),
@@ -39,6 +41,7 @@ TOPICS = {
 }
 SUGGESTED = {
     "home": ["desc", "scenarios", "different", "kubernetes", "wazuh", "ml"],
+    "twin": ["twin", "aws", "kubernetes", "wazuh", "account", "secret"],
     "compare": ["page", "result", "precision", "review", "minute", "limits"],
     "alerts": ["alerts", "false_alerts", "review", "new", "scenarios"],
     "thresholds": ["thresholds", "decision", "missed", "false_alerts"],

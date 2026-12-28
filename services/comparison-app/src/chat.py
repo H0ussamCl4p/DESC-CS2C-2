@@ -33,6 +33,8 @@ def answer(key, windows, thresholds):
         "desc": ["DESC signifie Détection des Événements de Sécurité Cloud. C'est un projet d'étudiants de l'ENSAM Casablanca.",
                  "Il cherche à repérer un compte piraté qui lit des mots de passe dans Kubernetes, et mesure ce que le ML ajoute aux règles de Wazuh."],
         "pandoc": ["Je suis Pandoc, moitié panda, moitié cadenas. Je garde les Secrets et j'explique les mots et les chiffres de DESC."],
+        "twin": ["La vue 3D montre toute l'installation, de la région AWS jusqu'à l'intérieur de Wazuh. Chaque point est une vraie demande faite au cluster. Il devient orange quand une règle Wazuh se déclenche.", "Touchez un objet pour lire son rôle, ou lancez la visite pas à pas."],
+        "aws": ["Kubernetes et Wazuh tournent sur une seule machine louée chez Amazon, en Irlande. Une région contient plusieurs zones, et une zone contient un ou plusieurs centres de données.", "AWS ne dit pas quel bâtiment abrite notre machine."],
         "alerts": ["La page Alertes liste les minutes où le ML change la décision, en mieux ou en moins bien.", "Touchez une ligne pour voir ce que le compte a fait, la règle déclenchée et l'avis du modèle."],
         "thresholds": ["La page Seuils montre l'effet des deux limites d'alerte. Montez la limite haute : il y a moins de fausses alertes, mais plus d'attaques manquées.", "C'est une exploration : les limites retenues ne changent pas."],
         "model": ["La page Modèle montre les résultats par type d'attaque, les erreurs du modèle et la façon dont il a été choisi."],

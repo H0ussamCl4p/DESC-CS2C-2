@@ -14,6 +14,11 @@ services:
     ports: ["127.0.0.1:8501:8501"]
     environment:
       COMPARISON_DATA: /data
+      WAZUH_URL: ${WAZUH_URL:-}
+      WAZUH_INDEXER_URL: ${WAZUH_INDEXER_URL:-}
+      WAZUH_INDEXER_USER: ${WAZUH_INDEXER_USER:-}
+      WAZUH_INDEXER_PASSWORD: ${WAZUH_INDEXER_PASSWORD:-}
+      KUBE_URL: ${KUBE_URL:-}
     volumes:
       - ${COMPARISON_DATA:-./comparison-app/demo}:/data:ro
     tmpfs: [/tmp]
