@@ -30,6 +30,16 @@ docker compose -f services/compose.yaml run --rm --build detector
 
 `DETECTOR_DATA` permet de choisir un autre dossier. Le conteneur n'a pas accès au réseau.
 
+## Envoyer au serveur partagé
+
+`send.py` écrit le fichier sur l'ordinateur. Cette commande l'ajoute au fichier du serveur, puis cherche chaque prédiction dans `wazuh-archives-*` :
+
+```powershell
+python services/detector/src/publish.py data/processed/predictions.jsonl
+```
+
+Elle est réservée au responsable du serveur : il faut AWS CLI, la clé SSH et le fichier `.env`. Elle peut être relancée sans risque, car une prédiction déjà présente n'est pas renvoyée.
+
 ## Décision
 
 | Score | Zone | Décision |
@@ -48,7 +58,7 @@ Si `low` dépasse `high`, leur milieu devient le seuil unique : alerte à partir
 
 ## Collecte dans Wazuh
 
-Déjà réglée dans `infra/wazuh/manager.conf`. Une prédiction de test est bien arrivée dans les archives. L'envoi du fichier vers le serveur partagé et la règle ML restent à faire.
+Déjà réglée dans `infra/wazuh/manager.conf`. La règle ML (T23) reste à faire.
 
 ```xml
 <localfile>
@@ -62,5 +72,5 @@ Depuis une alerte ML, `data.window_id` donne le compte et la minute. Chercher en
 ## Tests
 
 ```powershell
-python -m unittest tests/test_send.py
+python -m unittest tests/test_send.py tests/test_publish.py
 ```

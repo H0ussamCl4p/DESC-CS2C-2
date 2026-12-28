@@ -134,7 +134,13 @@ python libs/common/features.py data/raw/events.jsonl data/raw/rbac.json data/pro
 python services/detector/src/send.py data/processed/scores.csv data/processed/thresholds.json data/processed/predictions.jsonl --model-version v1
 ```
 
-Avec l'installation sur un ordinateur, Wazuh lit directement ce fichier. Pour le serveur partagé, l'envoi du fichier est à venir, comme la règle ML.
+Avec l'installation sur un ordinateur, Wazuh lit directement ce fichier. Pour le serveur partagé, l'envoyer ensuite, avec le même accès AWS qu'à l'étape 1 :
+
+```powershell
+python services/detector/src/publish.py data/processed/predictions.jsonl
+```
+
+La règle ML est à venir.
 
 **7. Relier les prédictions aux journaux**, après l'étape 6 :
 
