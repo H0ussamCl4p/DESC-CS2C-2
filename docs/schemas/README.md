@@ -3,6 +3,7 @@
 | Fichier | Contenu |
 |---|---|
 | `pipeline.svg` | parcours complet, du journal à l'alerte |
+| `serveur.svg` | serveur partagé et accès de l'équipe |
 | `fenetre.svg` | calcul des variables pour une fenêtre, à partir de l'exemple vérifié à la main |
 | `benchmark.svg` | temps et mémoire de C++, Rust et Python, lus dans `libs/features-rs/bench/runs.csv` |
 | `moteurs.svg` | lancement et mémoire de runc, crun et Kiri, lus dans `services/bench/runs.csv` |

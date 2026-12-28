@@ -16,4 +16,6 @@
 
 *Figure : calcul des variables pour une minute. Exemple fictif, vérifié à la main.*
 
+Wazuh et le cluster sont sur un serveur partagé, décrit dans [la fiche infrastructure](07-infrastructure-partagee.md).
+
 Chaque composant a son conteneur ou sa tâche. Le détail est dans [docs/architecture.md](../architecture.md).
