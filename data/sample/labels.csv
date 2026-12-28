@@ -1,0 +1,9 @@
+window_id,label,scenario_id
+billing:payment-sa:2026-12-28T11:39:00Z,0,L1
+ops:deploy-sa:2026-12-28T11:41:00Z,0,L2
+ops:backup-sa:2026-12-28T11:49:00Z,0,L3
+ops:rotate-sa:2026-12-28T11:39:00Z,0,L4
+data:etl-sa:2026-12-28T11:53:00Z,0,L5
+ops:backup-sa:2026-12-28T11:40:00Z,1,A1
+data:etl-sa:2026-12-28T11:39:00Z,1,A2
+data:report-sa:2026-12-28T11:39:00Z,1,A3
