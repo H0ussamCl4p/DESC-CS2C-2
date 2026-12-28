@@ -15,6 +15,7 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 9 | [Collecte des journaux](08-collecte-des-journaux.md) | prête |
 | 10 | [Capture des données](09-capture.md) | prête |
 | 11 | Résultats : Wazuh seul et Wazuh + ML | à écrire après le test final |
+| 12 | [Réinstallation avec le README (T29)](11-reinstallation.md) | prête |
 
 La [synthèse demandée](10-synthese.md) est à part. C'est un brouillon : chaque valeur manquante porte la mention `À COMPLÉTER` et la tâche qui la fournit.
 
