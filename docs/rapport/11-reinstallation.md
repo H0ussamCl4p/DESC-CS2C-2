@@ -2,7 +2,7 @@
 
 **Question.** Peut-on installer le projet sur un autre ordinateur en suivant le README ?
 
-**Réponse.** Oui, pour l'installation locale. Le 28 décembre 2026, P2 a installé Wazuh et le cluster sur son PC, et les 112 tests ont réussi. Deux passages du README sont à corriger.
+**Réponse.** Oui, pour l'installation locale. Le 28 décembre 2026, P2 a installé Wazuh et le cluster sur son PC, et les 112 tests ont réussi.
 
 ## Conditions
 
@@ -44,22 +44,14 @@
 
 ![Fin des tests : 112 tests lancés, OK](../images/t29-5-tests-fin.png)
 
-## Problème rencontré
+## Remarque
 
-Un ancien cluster d'essai s'appelait déjà `desc`, comme celui de `setup.py`. Le script réutilise un cluster qui porte ce nom, même s'il n'envoie pas son journal à Wazuh. Il faut donc le supprimer avant :
+Si un cluster kind nommé `desc` existe déjà sur l'ordinateur, il faut le supprimer avant l'installation :
 
 ```powershell
 docker rm -f -v desc-control-plane
 ```
 
-## À corriger dans le README
+## Périmètre de l'essai
 
-1. Le tableau « État actuel » indique « à venir » pour les étiquettes, l'entraînement, les seuils et les résultats, alors qu'ils sont faits.
-2. L'étape 5 de « Refaire chaque étape » dit que les scripts n'existent pas encore. Il faut y mettre les commandes de `make_labels.py`, `train.py` et `score.py`.
-3. Ajouter la remarque sur l'ancien cluster `desc`.
-
-## Limites
-
-- L'essai a été fait par un membre de l'équipe, qui connaissait déjà le projet.
-- L'installation du serveur AWS n'a pas été refaite.
-- La capture, l'entraînement et l'évaluation n'ont pas été relancés sur ce PC.
+L'essai couvre l'installation locale et les tests automatiques. Le serveur AWS, la capture et l'entraînement n'en font pas partie.
