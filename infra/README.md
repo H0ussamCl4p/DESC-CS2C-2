@@ -142,7 +142,7 @@ La démonstration doit utiliser les résultats déjà disponibles. Elle ne néce
 4. Montrer dans Wazuh les événements collectés dans `wazuh-archives-*`.
 5. Montrer les alertes existantes dans `wazuh-alerts-*`.
 6. Présenter quelques exemples correspondant aux règles R1 à R4.
-7. Montrer les 54 alertes ML : chercher `rule.id:"100201"` dans `wazuh-alerts-*`, avec une période qui contient le 28 décembre 2026 à 18 h 00 UTC.
+7. Montrer les 54 alertes ML : chercher `rule.id:"100201" and data.model_version:"v1"` dans `wazuh-alerts-*`, avec une période qui contient le 28 décembre 2026 à 18 h 00 UTC.
 8. Présenter les mesures et les limites décrites dans le rapport `docs/rapport/07-infrastructure-partagee.md`.
 
 **Important :** ne pas lancer `essai.py`, `infra/setup.py`, `infra/aws.py` ou les commandes de redémarrage pendant la capture ou la démonstration sur le serveur partagé.

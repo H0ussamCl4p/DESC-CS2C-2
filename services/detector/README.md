@@ -65,7 +65,19 @@ Il faut le fichier `.env`, `data/raw/rbac.json`, `model.joblib` et `thresholds.j
 
 **Vérification du 28 décembre 2026.** Les 24 minutes du test ont été relues dans Wazuh, une par une. Les 163 fenêtres ont les mêmes scores et les mêmes décisions que par lot. Le calcul prend 2,6 secondes par minute en général, 7,6 secondes au plus. La règle de référence diffère pour 9 fenêtres, sans changer la décision : la capture a tourné avec X = 5, et le lot utilise les alertes recomptées avec X = 2.
 
-**Non essayé :** l'option `--server`, avec une attaque en direct.
+**Essai en direct du 28 décembre 2026, heure UTC.** Une attaque simulée sur le serveur partagé, avec `--server --history 600` :
+
+| Heure | Événement |
+|---|---|
+| 21:03:32 | `shop:cart-sa` demande la liste de ses droits |
+| 21:03:37 | un Secret d'un autre espace lui est refusé |
+| 21:03:43 | il lit un Secret de son espace |
+| 21:04:15 | score 0,98, décision `alert` |
+| 21:04:21 | alerte ML 100201 dans Wazuh, 49 secondes après le début |
+
+Aucune règle R1 à R4 ne s'est déclenchée : R3 attend deux refus.
+
+Limites de l'essai : une seule attaque, envoyée depuis une adresse nouvelle pour ce compte, ce qui aide le modèle. Aucune activité normale n'a été essayée en direct. Une attaque au début d'une minute attend plus longtemps, car le score arrive 15 secondes après la fin de la minute.
 
 Les variables sont calculées avec la version Python, dont les résultats sont identiques à ceux de Rust sur la capture.
 

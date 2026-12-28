@@ -15,7 +15,7 @@
 | 7 | Wazuh, règle ML | prédictions | alerte ML |
 | 8 | Streamlit | prédictions, alertes, étiquettes | comparaison |
 
-Les étapes 1, 2 et 7 tournent sur le serveur AWS. Les autres tournent sur un ordinateur de l'équipe, à travers un accès HTTPS. Pour le test, le score a été calculé par lot. Le programme `watch.py` le calcule aussi chaque minute.
+Les étapes 1, 2 et 7 tournent sur le serveur AWS. Les autres tournent sur un ordinateur de l'équipe, à travers un accès HTTPS. Pour le test, le score a été calculé par lot. Le programme `watch.py` le calcule aussi chaque minute : lors d'un essai en direct, l'alerte ML est arrivée 49 secondes après le début de l'attaque.
 
 **Réponse courte :** Kubernetes écrit un journal, Wazuh le collecte, nous le résumons par compte et par minute, le modèle donne un score, et la décision retourne dans Wazuh.
 
@@ -139,7 +139,7 @@ Une règle simple de plus aurait trouvé la plupart des attaques gagnées. Le ga
 | Attaque lente peu détectée | ajouter des variables sur une heure ou une journée |
 | 3 attaques perdues | montrer à un analyste les alertes de règles annulées par le ML |
 | Demande de liste des droits non surveillée | ajouter une règle Wazuh sur cette demande |
-| Score chaque minute vérifié sur la capture, pas pendant une attaque en direct | l'essayer sur le serveur partagé, puis mesurer le délai jusqu'à l'alerte |
+| Score chaque minute essayé en direct sur une seule attaque | le laisser tourner plusieurs jours, avec de l'activité normale et des attaques |
 | L'activité normale peut changer | suivre les erreurs et réentraîner le modèle |
 | Un seul serveur | [architecture à trois zones](12-disponibilite.md), proposée et non déployée |
 
