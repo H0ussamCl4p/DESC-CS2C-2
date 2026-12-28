@@ -27,9 +27,11 @@ class Sketch {
   }
 
   add(drawable) {
+    const pattern = drawable.options.strokeLineDash;
+    const dash = pattern ? ` stroke-dasharray="${pattern.join(" ")}"` : "";
     for (const p of this.generator.toPaths(drawable)) {
       this.parts.push(
-        `<path d="${p.d}" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" fill="${p.fill || "none"}"/>`,
+        `<path d="${p.d}" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" fill="${p.fill || "none"}"${dash}/>`,
       );
     }
   }
@@ -45,8 +47,8 @@ class Sketch {
     this.parts.push(`<path d="${d}" fill="${color}"/>`);
   }
 
-  box(x, y, width, height, fill, title, lines = []) {
-    this.add(this.generator.rectangle(x, y, width, height, this.options({ fill, fillStyle: "solid" })));
+  box(x, y, width, height, fill, title, lines = [], extra = {}) {
+    this.add(this.generator.rectangle(x, y, width, height, this.options({ fill, fillStyle: "solid", ...extra })));
     const middle = x + width / 2;
     let line = y + height / 2 - lines.length * 13 + 9;
     this.text(middle, line, title, { size: 27, align: "center" });
@@ -60,8 +62,8 @@ class Sketch {
     this.add(this.generator.line(x1, y1, x2, y2, this.options(extra)));
   }
 
-  arrow(x1, y1, x2, y2) {
-    this.line(x1, y1, x2, y2);
+  arrow(x1, y1, x2, y2, extra) {
+    this.line(x1, y1, x2, y2, extra);
     const angle = Math.atan2(y2 - y1, x2 - x1);
     for (const side of [-0.45, 0.45]) {
       this.line(x2, y2, x2 - 16 * Math.cos(angle + side), y2 - 16 * Math.sin(angle + side), { roughness: 0.6 });
@@ -82,34 +84,59 @@ class Sketch {
 }
 
 function drawPipeline() {
-  const s = new Sketch(1200, 700);
-  s.text(40, 52, "Du journal à l'alerte", { size: 38 });
+  const s = new Sketch(1360, 910);
+  const later = { strokeLineDash: [9, 7] };
+  s.text(40, 52, "Du journal à l'alerte : le système complet", { size: 38 });
 
-  s.box(50, 110, 270, 130, WHITE, "Cluster kind", ["comptes de service", "scénarios L1-L5, A1-A4"]);
-  s.box(480, 110, 290, 130, YELLOW, "Wazuh", ["archives et alertes", "règles R1 à R4, règle ML"]);
-  s.arrow(328, 175, 470, 175);
-  s.text(399, 160, "journaux d'audit", { size: 20, align: "center" });
+  s.box(40, 80, 1280, 360, WHITE, "");
+  s.text(65, 118, "Un serveur AWS", { size: 27 });
+  s.box(70, 145, 330, 125, WHITE, "Cluster kind", ["API Kubernetes", "comptes et faux Secrets"]);
+  s.box(70, 325, 260, 90, GREEN, "Scénarios", ["L1 à L5, A1 à A4"]);
+  s.arrow(170, 318, 170, 278);
+  s.text(184, 305, "demandes", { size: 20 });
+  s.box(560, 110, 730, 300, YELLOW, "");
+  s.text(585, 146, "Wazuh", { size: 27 });
+  s.box(590, 175, 200, 90, WHITE, "Collecte", ["lit les fichiers"]);
+  s.box(840, 175, 200, 90, WHITE, "Règles", ["R1 à R4"]);
+  s.box(1090, 175, 170, 90, WHITE, "Écran", ["recherche"]);
+  s.box(840, 310, 420, 75, WHITE, "Archives et alertes");
+  s.box(590, 310, 200, 75, WHITE, "Règle ML", ["à venir"], later);
+  s.arrow(408, 210, 582, 210);
+  s.text(484, 195, "journal d'audit", { size: 20, align: "center" });
+  s.arrow(798, 220, 832, 220);
+  s.arrow(940, 272, 940, 303);
+  s.arrow(1175, 303, 1175, 272);
+  s.arrow(690, 272, 690, 303, later);
+  s.arrow(798, 347, 832, 347, later);
 
-  s.box(50, 390, 230, 120, GREEN, "Extraction", ["Python"]);
-  s.box(360, 390, 230, 120, BLUE, "Variables", ["Rust"]);
-  s.box(670, 390, 230, 120, GREEN, "Modèle", ["score et deux seuils", "Python"]);
-  s.box(980, 390, 180, 120, GREEN, "Streamlit", ["comparaison"]);
+  s.box(40, 640, 1280, 185, WHITE, "");
+  s.text(65, 722, "Ordinateurs", { size: 27 });
+  s.text(65, 754, "de l'équipe", { size: 27 });
+  s.box(330, 670, 200, 125, GREEN, "Extraction", ["Python"]);
+  s.box(590, 670, 200, 125, BLUE, "Variables", ["par minute", "Rust"]);
+  s.box(850, 670, 200, 125, GREEN, "Modèle", ["score et deux seuils", "à venir"], later);
+  s.box(1110, 670, 180, 125, GREEN, "Streamlit", ["comparaison", "et vue 3D"]);
+  s.arrow(538, 732, 582, 732);
+  s.arrow(798, 732, 842, 732, later);
+  s.arrow(1058, 732, 1102, 732, later);
 
-  s.arrow(500, 248, 190, 380);
-  s.text(320, 300, "événements", { size: 20, align: "right" });
-  s.arrow(288, 450, 350, 450);
-  s.arrow(598, 450, 660, 450);
-  s.arrow(908, 450, 970, 450);
-  s.arrow(785, 380, 690, 250);
-  s.text(728, 330, "prédictions", { size: 20, align: "right" });
-  s.arrow(780, 200, 1060, 380);
-  s.text(945, 275, "alertes", { size: 20 });
+  s.arrow(370, 278, 370, 662);
+  s.line(870, 393, 870, 460);
+  s.line(870, 460, 490, 460);
+  s.arrow(490, 460, 490, 662);
+  s.arrow(950, 662, 950, 418, later);
+  s.arrow(1200, 393, 1200, 662);
 
-  s.box(360, 595, 230, 70, WHITE, "Droits RBAC");
-  s.arrow(475, 587, 475, 520);
-  s.text(620, 625, "Le même programme Rust sert", { size: 21, color: MUTED });
-  s.text(620, 651, "à l'entraînement et à la détection.", { size: 21, color: MUTED });
-  s.save("pipeline.svg", "Du journal à l'alerte");
+  s.box(40, 490, 1280, 60, RED, "Pare-feu et passerelle HTTPS : adresse autorisée et mot de passe");
+  s.text(360, 610, "droits", { size: 20, align: "right" });
+  s.text(504, 610, "événements et alertes", { size: 20 });
+  s.text(964, 610, "prédictions", { size: 20 });
+  s.text(1214, 610, "événements", { size: 20 });
+
+  s.line(40, 870, 110, 870, later);
+  s.text(125, 877, "En pointillés : à venir.", { size: 21, color: MUTED });
+  s.text(1320, 877, "Le même programme Rust sert à l'entraînement et à la détection.", { size: 21, color: MUTED, align: "right" });
+  s.save("pipeline.svg", "Du journal à l'alerte : le système complet");
 }
 
 function drawServer() {
@@ -117,7 +144,7 @@ function drawServer() {
   s.text(40, 52, "Un seul Wazuh pour toute l'équipe", { size: 38 });
   s.text(40, 115, "Ordinateurs de l'équipe", { size: 25 });
   s.box(40, 140, 290, 110, GREEN, "Règles et écran", ["navigateur"]);
-  s.box(40, 275, 290, 110, GREEN, "Scénarios", ["kubectl"]);
+  s.box(40, 275, 290, 110, GREEN, "Essais", ["kubectl et Python"]);
   s.box(40, 410, 290, 110, BLUE, "Modèle et Streamlit", ["Python et Rust"]);
 
   s.add(s.generator.rectangle(600, 90, 560, 440, s.options({ strokeLineDash: [10, 8] })));

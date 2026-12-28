@@ -12,7 +12,9 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 6 | [Choix final](05-choix-final.md) | prête |
 | 7 | [Tableau de bord](06-tableau-de-bord.md) | à compléter avec les vrais résultats |
 | 8 | [Infrastructure partagée](07-infrastructure-partagee.md) | prête |
-| 9 | Résultats : Wazuh seul et Wazuh + ML | à écrire après le test final |
+| 9 | [Collecte des journaux](08-collecte-des-journaux.md) | prête |
+| 10 | [Capture des données](09-capture.md) | à compléter à la fin de la capture |
+| 11 | Résultats : Wazuh seul et Wazuh + ML | à écrire après le test final |
 
 ## Règles
 
