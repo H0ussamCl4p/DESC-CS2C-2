@@ -2,7 +2,7 @@
 
 Tâches du cahier des charges : T22.
 
-`src/send.py` applique les deux seuils aux scores du modèle et ajoute les prédictions au fichier lu par Wazuh. L'envoi se fait par lot, comme le sujet le permet. Il n'y a pas de calcul automatique chaque minute.
+`src/send.py` applique les deux seuils aux scores du modèle et ajoute les prédictions au fichier lu par Wazuh. L'envoi se fait par lot, comme le sujet le permet. `src/watch.py` donne aussi un score [chaque minute](#score-chaque-minute).
 
 Le 28 décembre 2026, après le gel, 163 prédictions ont été envoyées à Wazuh. Les 54 dont la décision est `alert` ont créé 54 alertes ML.
 
@@ -40,6 +40,47 @@ python services/detector/src/publish.py data/processed/predictions.jsonl
 
 Elle est réservée au responsable du serveur : il faut AWS CLI, la clé SSH et le fichier `.env`. Elle peut être relancée sans risque, car une prédiction déjà présente n'est pas renvoyée.
 
+## Score chaque minute
+
+`watch.py` attend la fin de chaque minute, plus 15 secondes pour l'arrivée des journaux. Il lit ensuite les événements et les alertes dans Wazuh, calcule les variables, puis applique le modèle et les seuils gelés.
+
+```powershell
+python services/detector/src/watch.py
+```
+
+Il faut le fichier `.env`, `data/raw/rbac.json`, `model.joblib` et `thresholds.json`. Ctrl+C pour arrêter.
+
+| Option | Effet |
+|---|---|
+| aucune | écrit dans `data/processed/live.jsonl`, sans rien envoyer |
+| `--output data/processed/predictions.jsonl` | installation locale : Wazuh lit ce fichier. À éviter dans un dossier qui contient les prédictions du test |
+| `--server` | envoie aussi au serveur partagé. Réservé au responsable du serveur |
+| `--history 120` | minutes relues au départ, pour connaître les adresses, les programmes et les droits déjà vus |
+
+- Ces prédictions portent la version `v1-live`. Elles ne se mélangent pas avec les 163 prédictions du test, en version `v1`.
+- Si Wazuh ne répond pas, la minute est traitée au passage suivant.
+- Un compte absent de `rbac.json` est ignoré.
+- Un journal qui arrive plus de 15 secondes après la fin de la minute n'est pas compté.
+- Sans historique, une adresse habituelle paraît nouvelle : le score peut être trop haut au début.
+
+**Vérification du 28 décembre 2026.** Les 24 minutes du test ont été relues dans Wazuh, une par une. Les 163 fenêtres ont les mêmes scores et les mêmes décisions que par lot. Le calcul prend 2,6 secondes par minute en général, 7,6 secondes au plus. La règle de référence diffère pour 9 fenêtres, sans changer la décision : la capture a tourné avec X = 5, et le lot utilise les alertes recomptées avec X = 2.
+
+**Essai en direct du 28 décembre 2026, heure UTC.** Une attaque simulée sur le serveur partagé, avec `--server --history 600` :
+
+| Heure | Événement |
+|---|---|
+| 21:03:32 | `shop:cart-sa` demande la liste de ses droits |
+| 21:03:37 | un Secret d'un autre espace lui est refusé |
+| 21:03:43 | il lit un Secret de son espace |
+| 21:04:15 | score 0,98, décision `alert` |
+| 21:04:21 | alerte ML 100201 dans Wazuh, 49 secondes après le début |
+
+Aucune règle R1 à R4 ne s'est déclenchée : R3 attend deux refus.
+
+Limites de l'essai : une seule attaque, envoyée depuis une adresse nouvelle pour ce compte, ce qui aide le modèle. Aucune activité normale n'a été essayée en direct. Une attaque au début d'une minute attend plus longtemps, car le score arrive 15 secondes après la fin de la minute.
+
+Les variables sont calculées avec la version Python, dont les résultats sont identiques à ceux de Rust sur la capture.
+
 ## Décision
 
 | Score | Zone | Décision |
@@ -72,5 +113,5 @@ Depuis une alerte ML, `data.window_id` donne le compte et la minute. Chercher en
 ## Tests
 
 ```powershell
-python -m unittest tests/test_send.py tests/test_publish.py
+python -m unittest tests/test_send.py tests/test_publish.py tests/test_watch.py
 ```
