@@ -1,13 +1,13 @@
 # Infrastructure
 
-Responsable : P1. Périmètre : infrastructure Kubernetes, collecte des journaux et intégration Wazuh (T2, T3, T5, T6 avec P3).
+Périmètre : infrastructure Kubernetes, collecte des journaux et intégration Wazuh.
 
 ## 1. Architecture générale
 
 Wazuh et le cluster Kubernetes sont déjà déployés sur un serveur AWS partagé. Les membres de l'équipe utilisent cette même infrastructure.
 
 Il existe deux possibilités :
-- **Serveur partagé :** méthode recommandée pour consulter les résultats et travailler sur les données existantes. Il faut demander un accès à P5.
+- **Serveur partagé :** méthode recommandée pour consulter les résultats et travailler sur les données existantes. Il faut demander un accès au responsable du serveur.
 - **Installation locale :** réservée aux tests sur son propre ordinateur, avec Docker Desktop. Elle ne doit pas être confondue avec le serveur partagé.
 
 ## 2. Accéder au serveur partagé
@@ -15,8 +15,8 @@ Il existe deux possibilités :
 ### Étape 1 : demander l'accès
 
 1. Ouvrir https://checkip.amazonaws.com.
-2. Envoyer l'adresse IP affichée à P5.
-3. Attendre que P5 autorise l'adresse IP et fournisse le lien HTTPS ainsi que le fichier `equipe.env`.
+2. Envoyer l'adresse IP affichée au responsable du serveur.
+3. Attendre que le responsable du serveur autorise l'adresse IP et fournisse le lien HTTPS ainsi que le fichier `equipe.env`.
 
 ### Étape 2 : configurer l'accès
 
@@ -42,11 +42,11 @@ Sous Windows PowerShell, l'activation est :
 
 La préparation de l'environnement Python ne nécessite pas de redémarrer le serveur.
 
-**Attention :** le script `infra/essai.py` génère des événements de test dans Kubernetes. Ne pas le lancer sur le serveur partagé sans autorisation de P5 et en dehors de la période de capture.
+**Attention :** le script `infra/essai.py` génère des événements de test dans Kubernetes. Ne pas le lancer sur le serveur partagé sans autorisation du responsable du serveur et en dehors de la période de capture.
 
 ## 3. Consulter les résultats dans Wazuh
 
-1. Ouvrir le lien HTTPS communiqué par P5.
+1. Ouvrir le lien HTTPS communiqué par le responsable du serveur.
 2. Utiliser le compte `equipe`.
 3. Utiliser le mot de passe correspondant à `WAZUH_INDEXER_PASSWORD` dans `.env`.
 4. Ouvrir la page **Discover**.
@@ -130,7 +130,7 @@ Le script accepte les commandes suivantes :
 - `stop` : arrêt des services ;
 - `reset` : réinitialisation de l'environnement local, avec confirmation.
 
-La première installation télécharge un peu plus de 2 Go. Les commandes d'installation, de redémarrage et de réinitialisation ne doivent jamais être lancées sur le serveur partagé par un membre de l'équipe sans accord de P5.
+La première installation télécharge un peu plus de 2 Go. Les commandes d'installation, de redémarrage et de réinitialisation ne doivent jamais être lancées sur le serveur partagé par un membre de l'équipe sans accord du responsable du serveur.
 
 ## 7. Démonstration pour la soutenance (T28)
 
@@ -147,15 +147,7 @@ La démonstration doit utiliser les résultats déjà disponibles. Elle ne néce
 
 **Important :** ne pas lancer `essai.py`, `infra/setup.py`, `infra/aws.py` ou les commandes de redémarrage pendant la capture ou la démonstration sur le serveur partagé.
 
-## 8. Répartition des tâches
-
-| Rôle | Responsabilité |
-|---|---|
-| P1 | Documentation, compréhension de l'infrastructure et aide à la validation de l'installation. |
-| P2 | Scénarios de test et validation de leur fonctionnement. |
-| P3 | Règles Wazuh et tableau de bord. |
-| P4 | Extraction et préparation des journaux pour le pipeline ML. |
-| P5 | Administration du serveur partagé et gestion des accès. |
+## 8. Extraction d'une période
 
 Pour extraire une période précise de journaux, la commande documentée est :
 
@@ -163,7 +155,7 @@ Pour extraire une période précise de journaux, la commande documentée est :
 python jobs/ml-pipeline/extract.py --start 2026-12-28T10:00:00Z --end 2026-12-28T11:00:00Z
 ```
 
-Ne pas lancer cette extraction sur les données partagées sans coordination avec P4.
+Ne pas lancer cette extraction sur les données partagées sans prévenir l'équipe.
 
 ## 9. Précautions pendant la capture
 
@@ -173,7 +165,7 @@ Ne pas lancer cette extraction sur les données partagées sans coordination ave
 - Ne jamais ajouter de mots de passe, jetons ou contenus de Secrets dans Git.
 - Les namespaces de test `desc-controle`, `desc-essai` et `desc-essai-voisin` doivent être identifiés et exclus des données d'analyse lorsque cela est nécessaire.
 
-## 10. Administration du serveur (P5 uniquement)
+## 10. Administration du serveur
 
 Prérequis : AWS CLI configurée avec le compte autorisé.
 
@@ -182,21 +174,21 @@ Prérequis : AWS CLI configurée avec le compte autorisé.
 | Créer ou rallumer le serveur | `python infra/aws.py create` |
 | Installer Wazuh, le dashboard et le cluster | `python infra/aws.py dashboard` |
 | Ouvrir l'accès HTTPS | `python infra/aws.py web` |
-| Ajouter un membre ou modifier son IP | `python infra/aws.py member --name p3 --address 1.2.3.4` |
+| Ajouter un membre ou modifier son IP | `python infra/aws.py member --name membre1 --address 1.2.3.4` |
 | Appliquer les règles | `python infra/aws.py rules` |
 | Arrêter le serveur | `python infra/aws.py stop` |
 | Supprimer le serveur | `python infra/aws.py delete` |
 
-Ces commandes sont réservées à P5. Le serveur consomme des crédits lorsqu'il est allumé. Après un arrêt, son adresse peut changer et les accès doivent être reconfigurés.
+Ces commandes sont réservées au responsable du serveur. Le serveur consomme des crédits lorsqu'il est allumé. Après un arrêt, son adresse peut changer et les accès doivent être reconfigurés.
 
 ## 11. En cas de problème
 
 | Message | Solution |
 |---|---|
-| Connexion impossible, ou la page ne s'ouvre pas | votre adresse a changé : l'envoyer à P5 |
+| Connexion impossible, ou la page ne s'ouvre pas | votre adresse a changé : l'envoyer au responsable du serveur |
 | Fichier .env absent | refaire l'étape 2 de l'accès, à la racine du dépôt |
 | 401 ou 403 | votre fichier est ancien : en demander un nouveau |
-| ÉCHEC sur une ligne de `essai.py` | envoyer l'affichage à P5 |
+| ÉCHEC sur une ligne de `essai.py` | envoyer l'affichage au responsable du serveur |
 
 ## 12. Documentation complémentaire
 

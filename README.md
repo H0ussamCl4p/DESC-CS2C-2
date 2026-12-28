@@ -14,10 +14,10 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Application Streamlit et vue 3D | faites. Les vrais résultats s'affichent sur l'ordinateur qui a les données ; sinon, l'application montre des **données fictives** |
 | Scénarios et contrôle de la capture | faits et testés sur 5 minutes |
 | Capture de deux heures | faite le 28 décembre 2026 : 3 777 appels, tous retrouvés dans Wazuh |
-| Tableau de bord Wazuh | fait par P3 et exporté, avec les alertes ML et leur explication |
+| Tableau de bord Wazuh | exporté, avec les alertes ML et leur explication |
 | Étiquettes, entraînement, seuils du modèle | faits, puis gelés avec le tag `freeze-v1`. Modèle retenu : Random Forest |
 | Envoi des prédictions et règle ML 100201 | faits et testés : 163 prédictions envoyées, 54 alertes ML dans Wazuh |
-| Évaluation sur le test | faite une seule fois, après le gel. P4 et P5 ont calculé les mêmes chiffres séparément |
+| Évaluation sur le test | faite une seule fois, après le gel. Deux calculs séparés donnent les mêmes chiffres |
 
 ## Résultats
 
@@ -51,11 +51,11 @@ pip install -r requirements.txt
 
 Sous Linux ou macOS, la deuxième ligne devient `source .venv/bin/activate`.
 
-**2. Demander l'accès** au responsable du serveur (P5). Il ouvre l'accès à votre adresse et envoie un lien et un fichier `equipe.env`. Copier ce fichier à la racine du dépôt et le renommer `.env`.
+**2. Demander l'accès** au responsable du serveur. Il ouvre l'accès à votre adresse et envoie un lien et un fichier `equipe.env`. Copier ce fichier à la racine du dépôt et le renommer `.env`.
 
 **3. Tester l'accès au serveur partagé.**
 
-Attention : `infra/essai.py` génère des événements de test, dont de fausses attaques. Ne pas le lancer pendant une capture ni sans l'accord de P5.
+Attention : `infra/essai.py` génère des événements de test, dont de fausses attaques. Ne pas le lancer pendant une capture ni sans l'accord du responsable du serveur.
 
 ```powershell
 python infra/essai.py
@@ -89,7 +89,7 @@ Il faut AWS CLI connectée à votre compte, `ssh` et `tar`. Le serveur est payan
 python infra/aws.py create
 python infra/aws.py dashboard
 python infra/aws.py web
-python infra/aws.py member --name p3 --address 1.2.3.4
+python infra/aws.py member --name membre1 --address 1.2.3.4
 ```
 
 La dernière commande est à répéter pour chaque membre, avec son adresse à la place de l'exemple. Elle crée `infra/runtime/equipe.env`, à lui envoyer en privé. Arrêt, coût et suppression : [infra/README.md](infra/README.md).
@@ -154,7 +154,7 @@ python jobs/ml-pipeline/score.py data/raw/capture/features.csv data/processed/al
 
 `train.py` ne lit pas la partie test. Il écrit le modèle, `model.json` et `thresholds.json`. `recount_r3.py` est utile seulement parce que notre capture a tourné avec X = 5, avant le choix de X = 2. La dernière commande se lance une seule fois, après le gel.
 
-L'évaluation de P4 est dans `jobs/ml-pipeline/evaluer_t24.py`, et ses résultats dans `data/processed/t24/`. Ce script se lance depuis un dossier qui contient `predictions.jsonl`, `labels_test.csv`, `scores.csv`, `thresholds.json` et `alerts.jsonl` (les alertes recomptées avec X = 2).
+L'évaluation est dans `jobs/ml-pipeline/evaluer_t24.py`, et ses résultats dans `data/processed/t24/`. Ce script se lance depuis un dossier qui contient `predictions.jsonl`, `labels_test.csv`, `scores.csv`, `thresholds.json` et `alerts.jsonl` (les alertes recomptées avec X = 2).
 
 **6. Écrire et publier les prédictions.**
 
@@ -164,7 +164,7 @@ Le script `send.py` applique les seuils aux scores du modèle et écrit les déc
 python services/detector/src/send.py data/processed/scores.csv data/processed/thresholds.json data/processed/predictions.jsonl --model-version v1
 ```
 
-Pour le serveur partagé, `publish.py` les envoie ensuite. Il faut l'accès AWS, donc l'accord de P5.
+Pour le serveur partagé, `publish.py` les envoie ensuite. Il faut l'accès AWS, donc l'accord du responsable du serveur.
 
 ```powershell
 python services/detector/src/publish.py data/processed/predictions.jsonl
@@ -196,35 +196,41 @@ Ces tests ne demandent ni Docker, ni accès à Wazuh. La construction de l'image
 
 ## Contenu des dossiers
 
-| Dossier | Contenu | Responsable |
-|---|---|---|
-| [`infra/`](infra/README.md) | cluster kind, Wazuh, serveur et accès | P1 |
-| [`detection/`](detection/README.md) | règles Wazuh et événements de test | P3 |
-| [`services/traffic-generator/`](services/traffic-generator/README.md) | scénarios et capture | P2 |
-| [`services/detector/`](services/detector/README.md) | décision et écriture des prédictions | P5, P4 |
-| [`services/comparison-app/`](services/comparison-app/README.md) | application Streamlit | P5 |
-| [`services/bench/`](services/bench/README.md) | mesure des moteurs de conteneurs | P5 |
-| [`jobs/ml-pipeline/`](jobs/ml-pipeline/README.md) | extraction et droits RBAC, puis entraînement et évaluation | P4, P2 |
-| [`libs/features-rs/`](libs/features-rs/README.md) | calcul des variables en Rust | P5 |
-| [`libs/common/`](libs/common/README.md) | code Python partagé | P4 |
-| [`contracts/`](contracts/FORMATS.md) | formats communs et exemples | tous |
-| `tests/` | tests communs | tous |
-| [`data/`](data/README.md), [`models/`](models/README.md), [`results/`](results/README.md) | données, modèle, résultats | P2, P4 |
-| [`docs/`](docs/architecture.md) | architecture, [fiches du rapport](docs/rapport/README.md), [références](docs/references.md) | P1, P4, P5 |
+| Dossier | Contenu |
+|---|---|
+| [`infra/`](infra/README.md) | cluster kind, Wazuh, serveur et accès |
+| [`detection/`](detection/README.md) | règles Wazuh et événements de test |
+| [`services/traffic-generator/`](services/traffic-generator/README.md) | scénarios et capture |
+| [`services/detector/`](services/detector/README.md) | décision et écriture des prédictions |
+| [`services/comparison-app/`](services/comparison-app/README.md) | application Streamlit |
+| [`services/bench/`](services/bench/README.md) | mesure des moteurs de conteneurs |
+| [`jobs/ml-pipeline/`](jobs/ml-pipeline/README.md) | extraction et droits RBAC, puis entraînement et évaluation |
+| [`libs/features-rs/`](libs/features-rs/README.md) | calcul des variables en Rust |
+| [`libs/common/`](libs/common/README.md) | code Python partagé |
+| [`contracts/`](contracts/FORMATS.md) | formats communs et exemples |
+| `tests/` | tests communs |
+| [`data/`](data/README.md), [`models/`](models/README.md), [`results/`](results/README.md) | données, modèle, résultats |
+| [`docs/`](docs/architecture.md) | architecture, [fiches du rapport](docs/rapport/README.md), [références](docs/references.md) |
+
+## Haute disponibilité et scalabilité
+
+La version actuelle tourne sur un seul serveur, avec redémarrage automatique des conteneurs. L'architecture proposée ajoute des copies dans trois zones AWS. Elle n'est pas encore déployée.
+
+![Trois zones AWS avec des copies de Kubernetes, Wazuh et Streamlit](docs/schemas/disponibilite.svg)
+
+| Partie | Aujourd'hui | Haute disponibilité | Scalabilité |
+|---|---|---|---|
+| Kubernetes | un nœud | trois nœuds de contrôle | ajouter des nœuds |
+| Serveur Wazuh | un | un nœud maître et deux nœuds de travail | ajouter des nœuds de travail |
+| Données Wazuh | un indexeur | trois indexeurs, données copiées | ajouter des indexeurs |
+| Variables et score | une tâche | tâche relancée en cas d'échec | répartir les comptes entre plusieurs tâches |
+| Streamlit | une copie | deux copies | ajouter des copies |
+
+Détail, étapes et tests à faire : [haute disponibilité et scalabilité](docs/rapport/12-disponibilite.md).
 
 ## Limites
 
 - L'activité est simulée. Les conclusions ne valent que pour les scénarios testés.
 - Le ML réduit surtout les fausses alertes. Il n'aide pas contre l'attaque lente, et une règle de plus aurait pu trouver les attaques qu'il gagne.
 - Les vrais résultats ne sont pas dans le dépôt : sans eux, l'application affiche des données fictives.
-- Tout est sur un seul serveur : s'il s'arrête, la collecte s'arrête.
 - Les composants internes de Kubernetes ne sont pas journalisés : un vol de leurs comptes ne serait pas vu.
-
-## Règles de travail
-
-1. Chacun modifie son dossier. Pour un autre dossier, demander à son responsable.
-2. Tout changement dans `contracts/` est annoncé à toute l'équipe.
-3. Une branche courte par tâche, par exemple `p3/regles-r1-r4`, puis une relecture rapide. `main` doit toujours fonctionner.
-4. Les étiquettes du test restent hors de Git jusqu'au gel. P2 les garde.
-5. Le gel est marqué par le tag `freeze-v1`. Aucun réglage ensuite.
-6. Aucun vrai mot de passe et aucun vrai Secret dans le dépôt. Ne jamais envoyer `.env` dans Git.

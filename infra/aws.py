@@ -217,7 +217,7 @@ def web():
     aws("ec2", "authorize-security-group-ingress", "--group-id", group, "--ip-permissions", rule, check=False)
     if remote(server, WEB.replace("@@", host_name(server))):
         raise AwsError("L'ouverture de l'accès HTTPS a échoué. Lancer d'abord : python infra/aws.py dashboard")
-    print("Accès HTTPS prêt. Ajouter un membre : python infra/aws.py member --name p3 --address 1.2.3.4")
+    print("Accès HTTPS prêt. Ajouter un membre : python infra/aws.py member --name membre1 --address 1.2.3.4")
 
 
 def stop():

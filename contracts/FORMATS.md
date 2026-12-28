@@ -37,7 +37,7 @@ Une ligne par appel à l'API, écrite par `traffic-generator`. C'est la seule so
 | `scenario_id` | scénario exécuté |
 | `malicious` | `true` ou `false` |
 
-`audit_id` relie chaque appel à son événement. Sans lui, un appel envoyé à la fin d'une minute peut être rangé dans la mauvaise fenêtre. P2 vérifie sa présence sur notre cluster avant la capture.
+`audit_id` relie chaque appel à son événement. Sans lui, un appel envoyé à la fin d'une minute peut être rangé dans la mauvaise fenêtre. Sa présence est vérifiée avant la capture.
 
 ## 4. Prédictions : `predictions.jsonl`
 

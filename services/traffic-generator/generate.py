@@ -353,7 +353,7 @@ def main():
     # Sans jeton : cet appel de contrôle ne crée pas de fenêtre pour un compte.
     probe = requests.get(cluster.server + "/version", verify=cluster.ca, timeout=20)
     if "Audit-Id" not in probe.headers:
-        sys.exit("L'en-tête Audit-Id manque : prévenez P1, les étiquettes seraient impossibles.")
+        sys.exit("L'en-tête Audit-Id manque : les étiquettes seraient impossibles.")
 
     # Début sur une minute entière, comme les fenêtres.
     start = args.start or datetime.now(timezone.utc).replace(second=0, microsecond=0) + timedelta(minutes=1)

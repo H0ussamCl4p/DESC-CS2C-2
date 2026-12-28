@@ -53,3 +53,9 @@ Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accède
 | `features-rs` | programme partagé | événements, droits RBAC | `features.csv` |
 
 `features-rs` n'est pas un service séparé : le même programme est copié dans les deux images, donc les calculs sont identiques à l'entraînement et à la détection.
+
+## Haute disponibilité et scalabilité
+
+![Trois zones AWS avec des copies de Kubernetes, Wazuh et Streamlit](schemas/disponibilite.svg)
+
+Architecture proposée, non déployée. Détail : [fiche dédiée](rapport/12-disponibilite.md).

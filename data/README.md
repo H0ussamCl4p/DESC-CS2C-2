@@ -1,6 +1,6 @@
 # Données
 
-Responsable : P2. Tâches : T16, T17.
+Tâches du cahier des charges : T16, T17.
 
 - `raw/` : journaux extraits, jamais modifiés.
 - `interim/` : fichiers intermédiaires.
