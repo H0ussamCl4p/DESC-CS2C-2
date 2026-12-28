@@ -6,6 +6,10 @@ Nous détectons l'accès inhabituel d'un compte de service Kubernetes à des Sec
 
 **État : en construction.** Les règles Wazuh, l'extraction, le calcul des variables, l'envoi des prédictions et l'application Streamlit sont écrits. Le cluster kind et Wazuh s'installent avec une commande, et les règles, l'extraction et l'envoi d'une prédiction y ont été testés. Les scénarios, la capture, l'entraînement du modèle et la règle ML restent à ajouter.
 
+## Commencer
+
+Wazuh et le cluster sont déjà en ligne : suivre les [3 étapes](infra/README.md), sans installation.
+
 ## Organisation
 
 | Dossier | Contenu | Responsable |
@@ -41,7 +45,7 @@ Wazuh et le cluster kind sont partagés par toute l'équipe : suivre [infra/READ
 
 ## Connexion à Wazuh
 
-Copier en `.env` le fichier `equipe.env` reçu du responsable du serveur. `WAZUH_INDEXER_VERIFY=false` désactive la vérification du certificat, car celui du Wazuh de laboratoire est auto-signé. Mettre `true` avec un certificat reconnu. Ne jamais envoyer `.env` dans Git.
+Copier en `.env` le fichier `equipe.env` reçu du responsable du serveur, sans le modifier. Ne jamais envoyer `.env` dans Git.
 
 ## Règles de travail
 

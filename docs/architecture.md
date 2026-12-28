@@ -21,9 +21,9 @@ flowchart LR
 
 ## Où tourne chaque composant
 
-![Un serveur partagé et un tunnel par membre](schemas/serveur.svg)
+![Un serveur partagé et un lien HTTPS pour l'équipe](schemas/serveur.svg)
 
-Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accèdent par un tunnel SSH et gardent sur leur ordinateur l'extraction, l'entraînement et Streamlit. Le service `detector` écrit ses prédictions sur le serveur, où Wazuh les lit. Installation et accès : [infra/README.md](../infra/README.md).
+Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accèdent par un lien HTTPS et gardent sur leur ordinateur l'extraction, l'entraînement et Streamlit. Le service `detector` écrit ses prédictions sur le serveur, où Wazuh les lit. Installation et accès : [infra/README.md](../infra/README.md).
 
 | Composant | Type | Exécution |
 |---|---|---|

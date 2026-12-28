@@ -1,0 +1,33 @@
+{
+	admin off
+}
+
+{$DESC_HOST} {
+	reverse_proxy https://wazuh.dashboard:5601 {
+		transport http {
+			tls_trust_pool file /certs/root-ca.pem
+		}
+	}
+}
+
+{$DESC_HOST}:9443 {
+	@equipe header Authorization "Basic {$DESC_LOGIN}"
+	handle @equipe {
+		reverse_proxy https://wazuh.indexer:9200 {
+			transport http {
+				tls_trust_pool file /certs/root-ca.pem
+			}
+		}
+	}
+	handle {
+		respond "Compte non autorise" 403
+	}
+}
+
+{$DESC_HOST}:6443 {
+	reverse_proxy https://desc-control-plane:6443 {
+		transport http {
+			tls_trust_pool file /kube-ca.crt
+		}
+	}
+}

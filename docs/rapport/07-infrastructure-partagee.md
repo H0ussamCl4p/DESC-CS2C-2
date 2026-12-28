@@ -2,9 +2,9 @@
 
 **Question.** Comment donner un Wazuh fiable à cinq personnes, sans cinq installations ?
 
-![Un serveur, un tunnel par membre](../schemas/serveur.svg)
+![Un serveur, un lien HTTPS pour l'équipe](../schemas/serveur.svg)
 
-*Figure : Wazuh et le cluster sont sur un seul serveur. Seul SSH est ouvert.*
+*Figure : Wazuh et le cluster sont sur un seul serveur, ouvert aux adresses autorisées.*
 
 ## Choix
 
@@ -36,10 +36,22 @@ Avec l'écran de Wazuh et le cluster, l'ensemble utilise environ 1,8 Gio de mém
 
 Un défaut a été trouvé pendant ces essais : si le journal n'existe pas encore quand Wazuh démarre, ses premières lignes sont ignorées. Le script crée donc le fichier avant de lancer Wazuh.
 
+## Rendre la référence stable
+
+Avec le réglage d'origine, Wazuh traite les événements sur plusieurs fils à la fois. Quand des demandes arrivent presque en même temps, une règle qui compte peut en manquer une. Nous avons envoyé 5 refus par compte, juste au seuil de R3.
+
+| Réglage | Comptes testés | Alertes R3 manquées |
+|---|---|---|
+| Origine, un fil par processeur | 120 | 3 |
+| Le nôtre, un seul fil | 420 | 0 |
+
+Sans ce réglage, la détection de référence changerait d'un essai à l'autre, et la comparaison avec le ML serait faussée. Le réglage est dans `infra/wazuh/local_internal_options.conf`. Une partie des essais avec un seul fil a été envoyée plus lentement : la différence observée reste donc une indication, pas une preuve à elle seule.
+
 ## Sécurité
 
-- Le pare-feu accepte seulement SSH, depuis les adresses autorisées. Wazuh n'est jamais exposé sur Internet.
-- Le compte SSH de l'équipe ouvre trois ports et ne donne aucun terminal.
+- Le pare-feu accepte seulement les adresses autorisées. Une exception : le port 80, ouvert à tous pour obtenir le certificat, ne donne pas accès à Wazuh.
+- Les échanges passent par HTTPS, avec un certificat reconnu par les navigateurs.
+- Seul le responsable du serveur a un accès SSH.
 - Le compte Wazuh de l'équipe lit les journaux sans pouvoir les modifier. Une écriture et une suppression ont été refusées pendant l'essai.
 - Les mots de passe sont tirés au hasard et restent hors de Git.
 
