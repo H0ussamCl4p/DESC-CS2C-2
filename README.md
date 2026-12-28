@@ -16,7 +16,8 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Capture de deux heures | faite le 28 décembre 2026 : 3 777 appels, tous retrouvés dans Wazuh |
 | Tableau de bord Wazuh | fait par P3 et exporté. Le graphique des alertes ML est à venir |
 | Étiquettes, entraînement, seuils du modèle | à venir |
-| Règle ML et envoi des prédictions au serveur partagé | à venir |
+| Scripts de génération et de publication des prédictions | présents, chaîne complète à valider |
+| Règle Wazuh ML et validation de son fonctionnement | à venir |
 | Résultats | à venir |
 
 ## Vue d'ensemble
@@ -41,7 +42,11 @@ Sous Linux ou macOS, la deuxième ligne devient `source .venv/bin/activate`.
 
 **2. Demander l'accès** au responsable du serveur (P5). Il ouvre l'accès à votre adresse et envoie un lien et un fichier `equipe.env`. Copier ce fichier à la racine du dépôt et le renommer `.env`.
 
-**3. Tester**, sauf pendant une capture, car ce test crée de fausses attaques :
+**3. Tester l'accès au serveur partagé.**
+
+Attention : `infra/essai.py` génère des événements de test,
+dont de fausses attaques. Ne pas le lancer pendant une capture
+ni sans l'accord explicite de P5.
 
 ```powershell
 python infra/essai.py
@@ -128,19 +133,26 @@ python libs/common/features.py data/raw/events.jsonl data/raw/rbac.json data/pro
 
 **5. Étiqueter, entraîner, calibrer et évaluer : à venir.** Ces scripts n'existent pas encore. Ils devront produire `scores.csv` et `thresholds.json`.
 
-**6. Écrire les prédictions.** Le script est prêt, mais il attend les fichiers de l'étape 5 :
+**6. Écrire et publier les prédictions.**
+
+Le script `send.py` utilise les scores et les seuils du modèle
+pour générer les prédictions au format JSONL.
+Il écrit le résultat dans `data/processed/predictions.jsonl`.
+
+Sur une installation locale, Wazuh peut lire directement ce fichier.
 
 ```powershell
-python services/detector/src/send.py data/processed/scores.csv data/processed/thresholds.json data/processed/predictions.jsonl --model-version v1
+python services/detector/src/send.py data/processed/scores.csv data/processed/thresholds.json
 ```
 
-Avec l'installation sur un ordinateur, Wazuh lit directement ce fichier. Pour le serveur partagé, l'envoyer ensuite, avec le même accès AWS qu'à l'étape 1 :
+Pour envoyer les prédictions vers le serveur partagé, le script
+`publish.py` est utilisé. Cette opération nécessite l'accord de P5.
 
 ```powershell
 python services/detector/src/publish.py data/processed/predictions.jsonl
 ```
 
-La règle ML est à venir.
+La règle Wazuh ML et la validation complète de cette chaîne restent à faire.
 
 **7. Relier les prédictions aux journaux**, après l'étape 6 :
 
