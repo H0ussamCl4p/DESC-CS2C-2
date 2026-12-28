@@ -85,7 +85,6 @@ class Sketch {
 
 function drawPipeline() {
   const s = new Sketch(1360, 910);
-  const later = { strokeLineDash: [9, 7] };
   s.text(40, 52, "Du journal à l'alerte : le système complet", { size: 38 });
 
   s.box(40, 80, 1280, 360, WHITE, "");
@@ -100,31 +99,31 @@ function drawPipeline() {
   s.box(840, 175, 200, 90, WHITE, "Règles", ["R1 à R4"]);
   s.box(1090, 175, 170, 90, WHITE, "Écran", ["recherche"]);
   s.box(840, 310, 420, 75, WHITE, "Archives et alertes");
-  s.box(590, 310, 200, 75, WHITE, "Règle ML", ["à venir"], later);
+  s.box(590, 310, 200, 75, WHITE, "Règle ML", ["100201"]);
   s.arrow(408, 210, 582, 210);
   s.text(484, 195, "journal d'audit", { size: 20, align: "center" });
   s.arrow(798, 220, 832, 220);
   s.arrow(940, 272, 940, 303);
   s.arrow(1175, 303, 1175, 272);
-  s.arrow(690, 272, 690, 303, later);
-  s.arrow(798, 347, 832, 347, later);
+  s.arrow(690, 272, 690, 303);
+  s.arrow(798, 347, 832, 347);
 
   s.box(40, 640, 1280, 185, WHITE, "");
   s.text(65, 722, "Ordinateurs", { size: 27 });
   s.text(65, 754, "de l'équipe", { size: 27 });
   s.box(330, 670, 200, 125, GREEN, "Extraction", ["Python"]);
   s.box(590, 670, 200, 125, BLUE, "Variables", ["par minute", "Rust"]);
-  s.box(850, 670, 200, 125, GREEN, "Modèle", ["score et deux seuils", "à venir"], later);
+  s.box(850, 670, 200, 125, GREEN, "Modèle", ["Random Forest", "et deux seuils"]);
   s.box(1110, 670, 180, 125, GREEN, "Streamlit", ["comparaison", "et vue 3D"]);
   s.arrow(538, 732, 582, 732);
-  s.arrow(798, 732, 842, 732, later);
-  s.arrow(1058, 732, 1102, 732, later);
+  s.arrow(798, 732, 842, 732);
+  s.arrow(1058, 732, 1102, 732);
 
   s.arrow(370, 278, 370, 662);
   s.line(870, 393, 870, 460);
   s.line(870, 460, 490, 460);
   s.arrow(490, 460, 490, 662);
-  s.arrow(950, 662, 950, 418, later);
+  s.arrow(950, 662, 950, 418);
   s.arrow(1200, 393, 1200, 662);
 
   s.box(40, 490, 1280, 60, RED, "Pare-feu et passerelle HTTPS : adresse autorisée et mot de passe");
@@ -133,8 +132,6 @@ function drawPipeline() {
   s.text(964, 610, "prédictions", { size: 20 });
   s.text(1214, 610, "événements", { size: 20 });
 
-  s.line(40, 870, 110, 870, later);
-  s.text(125, 877, "En pointillés : à venir.", { size: 21, color: MUTED });
   s.text(1320, 877, "Le même programme Rust sert à l'entraînement et à la détection.", { size: 21, color: MUTED, align: "right" });
   s.save("pipeline.svg", "Du journal à l'alerte : le système complet");
 }

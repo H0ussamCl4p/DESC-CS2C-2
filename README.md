@@ -11,13 +11,25 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Cluster kind, Wazuh, collecte des journaux, accès de l'équipe | fait et testé |
 | Règles Wazuh R1 à R4 | faites et testées. Seuils fixés sur l'entraînement : X = 2 refus, Y = 10 lectures en 60 s |
 | Extraction, droits RBAC, variables en Rust | faits et testés |
-| Application Streamlit et vue 3D | faites. La comparaison utilise des **données fictives** |
+| Application Streamlit et vue 3D | faites. Les vrais résultats s'affichent sur l'ordinateur qui a les données ; sinon, l'application montre des **données fictives** |
 | Scénarios et contrôle de la capture | faits et testés sur 5 minutes |
 | Capture de deux heures | faite le 28 décembre 2026 : 3 777 appels, tous retrouvés dans Wazuh |
 | Tableau de bord Wazuh | fait par P3 et exporté. Le graphique des alertes ML est à venir |
-| Étiquettes, entraînement, seuils du modèle | à venir |
-| Règle ML et envoi des prédictions au serveur partagé | à venir |
-| Résultats | à venir |
+| Étiquettes, entraînement, seuils du modèle | faits, puis gelés avec le tag `freeze-v1`. Modèle retenu : Random Forest |
+| Envoi des prédictions et règle ML 100201 | faits et testés : 163 prédictions envoyées, 54 alertes ML dans Wazuh |
+| Évaluation sur le test | faite une seule fois, après le gel. P4 et P5 ont calculé les mêmes chiffres séparément |
+
+## Résultats
+
+Sur les 45 fenêtres d'attaques connues et les 100 fenêtres légitimes du test :
+
+| Mesure | Wazuh seul | Wazuh + ML |
+|---|---|---|
+| Attaques détectées | 34 sur 45 | 41 sur 45 |
+| Attaques manquées | 11 | 4 |
+| Fausses alertes | 37 sur 100 | 9 sur 100 |
+
+L'attaque lente, absente de l'entraînement, n'est pas mieux détectée : 4 fenêtres sur 18 dans les deux cas. Analyse et limites : [synthèse](docs/rapport/10-synthese.md).
 
 ## Vue d'ensemble
 
@@ -41,7 +53,9 @@ Sous Linux ou macOS, la deuxième ligne devient `source .venv/bin/activate`.
 
 **2. Demander l'accès** au responsable du serveur (P5). Il ouvre l'accès à votre adresse et envoie un lien et un fichier `equipe.env`. Copier ce fichier à la racine du dépôt et le renommer `.env`.
 
-**3. Tester**, sauf pendant une capture, car ce test crée de fausses attaques :
+**3. Tester l'accès au serveur partagé.**
+
+Attention : `infra/essai.py` génère des événements de test, dont de fausses attaques. Ne pas le lancer pendant une capture ni sans l'accord de P5.
 
 ```powershell
 python infra/essai.py
@@ -62,6 +76,8 @@ python infra/setup.py dashboard
 ```
 
 Cette commande crée les mots de passe dans `.env`, démarre Wazuh et le cluster, puis vérifie qu'une demande arrive bien dans Wazuh. L'écran est sur https://localhost:5601, avec l'utilisateur `admin` et le mot de passe `WAZUH_INDEXER_PASSWORD` du fichier `.env`. Le navigateur signale un certificat inconnu : c'est normal en local.
+
+Si un ancien cluster s'appelle déjà `desc`, le script le réutilise, même s'il n'envoie pas son journal à Wazuh. Le supprimer d'abord avec `docker rm -f -v desc-control-plane`, après avoir vérifié qu'il ne sert plus.
 
 `infra/essai.py` est réservé au serveur partagé. En local, `setup.py` fait lui-même le contrôle.
 
@@ -104,7 +120,7 @@ Ce fichier `kubeconfig` est créé par `essai.py` ou `setup.py`. Sans la premiè
 **3. Extraire les événements et les alertes de référence.** Adapter la période :
 
 ```powershell
-python jobs/ml-pipeline/extract.py --start 2026-12-28T11:09:00Z --end 2026-12-28T11:10:00Z --rules 100101 100103 100104 100105 100107
+python jobs/ml-pipeline/extract.py --start 2026-12-28T11:39:00Z --end 2026-12-28T13:39:00Z --rules 100101 100103 100104 100105 100107
 ```
 
 Résultat : `data/raw/events.jsonl` et `data/raw/alerts.jsonl`. Sans accès à Wazuh, essayer avec le jeu public :
@@ -126,26 +142,40 @@ Sans Docker, la version Python donne le même résultat sur l'exemple vérifié 
 python libs/common/features.py data/raw/events.jsonl data/raw/rbac.json data/processed/features.csv
 ```
 
-**5. Étiqueter, entraîner, calibrer et évaluer : à venir.** Ces scripts n'existent pas encore. Ils devront produire `scores.csv` et `thresholds.json`.
+**5. Étiqueter, entraîner, calibrer et donner un score au test.** Adapter la période de la dernière commande à la partie test, écrite dans `data/raw/capture/plan.json` :
 
-**6. Écrire les prédictions.** Le script est prêt, mais il attend les fichiers de l'étape 5 :
+```powershell
+copy data/processed/features.csv data/raw/capture/features.csv
+python jobs/ml-pipeline/make_labels.py data/raw/capture --features data/raw/capture/features.csv
+python jobs/ml-pipeline/train.py
+python jobs/ml-pipeline/recount_r3.py data/raw/events.jsonl data/raw/alerts.jsonl 2 data/processed/alerts_x2.jsonl
+python jobs/ml-pipeline/score.py data/raw/capture/features.csv data/processed/alerts_x2.jsonl data/processed/model.joblib data/processed/scores.csv --start 2026-12-28T13:15:00Z --end 2026-12-28T13:39:00Z
+```
+
+`train.py` ne lit pas la partie test. Il écrit le modèle, `model.json` et `thresholds.json`. `recount_r3.py` est utile seulement parce que notre capture a tourné avec X = 5, avant le choix de X = 2. La dernière commande se lance une seule fois, après le gel.
+
+L'évaluation de P4 est dans `jobs/ml-pipeline/evaluer_t24.py`, et ses résultats dans `data/processed/t24/`. Ce script se lance depuis un dossier qui contient `predictions.jsonl`, `labels_test.csv`, `scores.csv`, `thresholds.json` et `alerts.jsonl` (les alertes recomptées avec X = 2).
+
+**6. Écrire et publier les prédictions.**
+
+Le script `send.py` applique les seuils aux scores du modèle et écrit les décisions dans `data/processed/predictions.jsonl`. Sur une installation locale, Wazuh lit directement ce fichier.
 
 ```powershell
 python services/detector/src/send.py data/processed/scores.csv data/processed/thresholds.json data/processed/predictions.jsonl --model-version v1
 ```
 
-Avec l'installation sur un ordinateur, Wazuh lit directement ce fichier. Pour le serveur partagé, l'envoyer ensuite, avec le même accès AWS qu'à l'étape 1 :
+Pour le serveur partagé, `publish.py` les envoie ensuite. Il faut l'accès AWS, donc l'accord de P5.
 
 ```powershell
 python services/detector/src/publish.py data/processed/predictions.jsonl
 ```
 
-La règle ML est à venir.
+La règle ML 100201 crée une alerte pour chaque prédiction dont la décision est `alert`.
 
 **7. Relier les prédictions aux journaux**, après l'étape 6 :
 
 ```powershell
-python services/comparison-app/src/build_evidence.py data/raw/events.jsonl data/raw/alerts.jsonl data/processed/predictions.jsonl data/processed/evidence.jsonl
+python services/comparison-app/src/build_evidence.py data/raw/events.jsonl data/processed/alerts_x2.jsonl data/processed/predictions.jsonl data/processed/evidence.jsonl
 ```
 
 **8. Ouvrir l'application :**
@@ -184,8 +214,9 @@ Ces tests ne demandent ni Docker, ni accès à Wazuh. La construction de l'image
 
 ## Limites
 
-- L'activité est simulée. Les conclusions ne vaudront que pour les scénarios testés.
-- Aucun résultat ne permet encore de dire si le ML aide. Les chiffres affichés dans la comparaison sont fictifs.
+- L'activité est simulée. Les conclusions ne valent que pour les scénarios testés.
+- Le ML réduit surtout les fausses alertes. Il n'aide pas contre l'attaque lente, et une règle de plus aurait pu trouver les attaques qu'il gagne.
+- Les vrais résultats ne sont pas dans le dépôt : sans eux, l'application affiche des données fictives.
 - Tout est sur un seul serveur : s'il s'arrête, la collecte s'arrête.
 - Les composants internes de Kubernetes ne sont pas journalisés : un vol de leurs comptes ne serait pas vu.
 
