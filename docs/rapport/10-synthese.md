@@ -1,6 +1,6 @@
 # Synthèse du projet
 
-**État : brouillon du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). P4 et P5 ont calculé séparément les chiffres du test et obtiennent les mêmes (T24). Les numéros entre crochets renvoient aux [références](../references.md).
+**État : version complète du 28 décembre 2026, section 11 à relire par P3 et P4 (T27).** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). P4 et P5 ont calculé séparément les chiffres du test et obtiennent les mêmes (T24). Les numéros entre crochets renvoient aux [références](../references.md).
 
 ## 1. Question et réponse
 
@@ -17,7 +17,7 @@ Kubernetes gère des applications placées dans des conteneurs. Le service surve
 - **Identités** : dix comptes de service. Un compte de service est l'identité d'une application, prouvée par un jeton.
 - **Ressources** : les Secrets, des objets qui contiennent des mots de passe, des clés et des jetons. Les nôtres sont faux.
 - **Organisation** : quatre namespaces, des espaces qui séparent les applications.
-- **Activité légitime** : lecture par une application de ses propres Secrets, déploiement, sauvegarde, rotation (changement régulier des Secrets) et erreur de configuration.
+- **Activité légitime** : lecture par une application de ses Secrets habituels, déploiement, sauvegarde, rotation (changement régulier des Secrets) et erreur de configuration.
 
 ## 3. Risque étudié
 
@@ -43,7 +43,7 @@ Les 163 prédictions du test ont été envoyées à Wazuh et toutes retrouvées.
 
 | Code | Scénario | Type |
 |---|---|---|
-| L1 | Une application lit ses propres Secrets | légitime |
+| L1 | Une application lit ses Secrets habituels. Une seule, `data:report-sa`, en lit aussi un dans un autre namespace | légitime |
 | L2 | Un déploiement lit plusieurs Secrets | légitime, fausse alerte possible |
 | L3 | Une sauvegarde liste les Secrets | légitime, fausse alerte possible |
 | L4 | Une rotation lit puis modifie des Secrets | légitime, fausse alerte possible |

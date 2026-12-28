@@ -76,7 +76,7 @@ python services/traffic-generator/generate.py --minutes 120
 - Plus la capture est courte, plus les attaques sont rapprochées, de 120 à 40 secondes, pour garder assez de fenêtres dans la validation B.
 - **Les données de ce projet ne viennent pas de cette version**, mais de `capture.py`. Les deux captures ne doivent pas être mélangées.
 - Toutes les requêtes partent de la même adresse. La variable `new_ip` n'apporte donc presque rien ici.
-- Certains comptes ont un droit limité à des Secrets précis (`resourceNames`). Son traitement dans les variables RBAC reste à vérifier.
+- Certains comptes de cette version locale ont un droit limité à des Secrets précis (`resourceNames`). `rbac_snapshot.py` compte ce droit pour tout le namespace : à corriger avant d'utiliser ces données pour un modèle. Notre capture n'est pas concernée, car les comptes de `capture.py` n'ont pas ce type de droit.
 
 Essai du 28 décembre 2026 : 2 minutes sur un cluster kind local, 65 appels sur 65 retrouvés dans le journal d'audit, sans erreur. Le passage par Wazuh en local n'a pas été essayé.
 

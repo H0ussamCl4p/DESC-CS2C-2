@@ -34,6 +34,24 @@ L'attaque nouvelle, lente, n'est pas mieux détectée : 4 fenêtres sur 18 dans 
 
 Analyse complète : [synthèse](10-synthese.md).
 
-**À ajouter** : captures d'écran avec les vrais résultats.
+## Captures d'écran
+
+Prises le 28 décembre 2026, avec les vrais résultats du test.
+
+**1. Comparaison.** Les attaques connues, au réglage retenu.
+
+![Page Comparaison : 34 attaques détectées par Wazuh seul et 41 avec le ML, 37 fausses alertes contre 9](../images/app-comparaison.png)
+
+**2. Alertes.** Les 43 décisions différentes. Chaque ligne s'ouvre sur les règles, la note du modèle et le journal du compte.
+
+![Page Alertes : 10 attaques gagnées, 29 fausses alertes évitées, 3 attaques perdues, 1 fausse alerte ajoutée](../images/app-alertes.png)
+
+**3. Seuils.** L'effet de la limite haute sur les alertes, les fausses alertes et les attaques manquées.
+
+![Page Seuils : limites retenues 0,17 et 0,46, et courbes selon la limite haute](../images/app-seuils.png)
+
+**4. Modèle.** Les résultats par type d'attaque, les erreurs prévues et mesurées, et le choix du modèle.
+
+![Page Modèle : Random Forest retenu, erreurs mesurées de 4,0 % et 6,7 % pour 5 % visés](../images/app-modele.png)
 
 Détail : [services/comparison-app](../../services/comparison-app/README.md).

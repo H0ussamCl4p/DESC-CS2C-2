@@ -8,7 +8,7 @@
 {"id": "essai-6", "time": "2026-12-28T10:56:09.629+0000", "kind": "request", "alert": false, "rule": null, "text": "essai-a72091-4 lit pods", "secret": false, "refused": true, "remote": true, "delay": 1.431265},
 {"id": "essai-7", "time": "2026-12-28T10:56:09.629+0000", "kind": "request", "alert": false, "rule": null, "text": "essai-a72091-5 lit pods", "secret": false, "refused": true, "remote": true, "delay": 0.170324},
 {"id": "essai-8", "time": "2026-12-28T10:56:09.629+0000", "kind": "request", "alert": false, "rule": null, "text": "essai-a72091-4 lit pods", "secret": false, "refused": true, "remote": true, "delay": 1.850458},
-{"id": "essai-9", "time": "2026-12-28T10:56:11.629+0000", "kind": "request", "alert": true, "rule": "5 refus en 1 minute", "text": "essai-a72091-5 lit pods", "secret": false, "refused": true, "remote": true, "delay": 0.911203},
+{"id": "essai-9", "time": "2026-12-28T10:56:11.629+0000", "kind": "request", "alert": true, "rule": "Trop de refus en 1 minute", "text": "essai-a72091-5 lit pods", "secret": false, "refused": true, "remote": true, "delay": 0.911203},
 {"id": "essai-10", "time": "2026-12-28T10:56:11.629+0000", "kind": "request", "alert": false, "rule": null, "text": "essai-a72091-6 lit un Secret", "secret": true, "refused": false, "remote": true, "delay": 0.082235},
 {"id": "essai-11", "time": "2026-12-28T10:56:11.629+0000", "kind": "request", "alert": false, "rule": null, "text": "essai-a72091-5 lit pods", "secret": false, "refused": true, "remote": true, "delay": 1.333174},
 {"id": "essai-12", "time": "2026-12-28T10:56:11.629+0000", "kind": "request", "alert": false, "rule": null, "text": "essai-a72091-5 lit pods", "secret": false, "refused": true, "remote": true, "delay": 1.748535},

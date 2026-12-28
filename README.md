@@ -14,7 +14,7 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Application Streamlit et vue 3D | faites. Les vrais résultats s'affichent sur l'ordinateur qui a les données ; sinon, l'application montre des **données fictives** |
 | Scénarios et contrôle de la capture | faits et testés sur 5 minutes |
 | Capture de deux heures | faite le 28 décembre 2026 : 3 777 appels, tous retrouvés dans Wazuh |
-| Tableau de bord Wazuh | fait par P3 et exporté. Le graphique des alertes ML est à venir |
+| Tableau de bord Wazuh | fait par P3 et exporté, avec les alertes ML et leur explication |
 | Étiquettes, entraînement, seuils du modèle | faits, puis gelés avec le tag `freeze-v1`. Modèle retenu : Random Forest |
 | Envoi des prédictions et règle ML 100201 | faits et testés : 163 prédictions envoyées, 54 alertes ML dans Wazuh |
 | Évaluation sur le test | faite une seule fois, après le gel. P4 et P5 ont calculé les mêmes chiffres séparément |
