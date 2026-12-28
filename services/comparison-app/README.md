@@ -92,7 +92,31 @@ Pour un autre dossier, définir la variable `COMPARISON_DATA`. Il doit contenir 
 
 La mention « Données fictives » disparaît seulement si `fictional` vaut `false` dans `thresholds.json` et dans `model.json`.
 
-## Créer `evidence.jsonl`
+## Afficher les vrais résultats
+
+À lancer une seule fois, après le gel :
+
+```powershell
+python services/comparison-app/src/build_data.py data/processed data/raw/capture data/processed/app
+$env:COMPARISON_DATA = "$PWD\data\processed\app"
+streamlit run services/comparison-app/src/app.py
+```
+
+| Dossier | Fichiers attendus |
+|---|---|
+| `data/processed` | `labels.csv`, `predictions.jsonl`, `thresholds.json`, `model.json` |
+| `data/raw/capture` | `plan.json`, `events.jsonl`, `alerts.jsonl` |
+
+Le programme garde seulement la partie test et crée aussi `evidence.jsonl`. Il n'écrit rien si :
+
+- une fenêtre de test n'a pas de prédiction, ou l'inverse ;
+- une décision ne correspond pas aux seuils ;
+- `baseline_hit` ne correspond pas aux alertes Wazuh ;
+- `thresholds.json` ou `model.json` ne contient pas `"fictional": false`.
+
+Essayé avec les événements et les alertes d'une vraie répétition de 5 minutes, et des scores inventés pour l'essai. Le modèle n'existait pas encore.
+
+## Créer `evidence.jsonl` seul
 
 `src/build_evidence.py` relie chaque prédiction aux règles Wazuh déclenchées et aux événements d'audit d'origine :
 
@@ -113,8 +137,6 @@ python services/comparison-app/src/build_evidence.py events.jsonl alerts.jsonl p
 - Une sous-ressource est écrite avec sa ressource, par exemple `pods/exec`.
 - Le programme signale les désaccords, par exemple si `baseline_hit` ne correspond pas aux règles trouvées, mais ne corrige rien. Si une prédiction ou une alerte R1 à R4 est inutilisable, il n'écrit rien.
 
-Pas encore testé : de vraies alertes Wazuh. Les tests passent des alertes fictives dans le vrai code de `extract.py`.
-
 La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les Secrets et les refus, puis les autres, affichées dans l'ordre du temps.
 
 ## Code
@@ -126,7 +148,7 @@ La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les 
 | `twin.py`, `live.py`, `loader.js`, `architecture.css` | vue 3D : page, lecture de Wazuh, chargement et apparence |
 | `chat.py`, `assistant.py` | fenêtre de Pandoc, reconnaissance des questions |
 | `comparison.py` | calculs, sans Streamlit |
-| `build_evidence.py` | création de `evidence.jsonl`, à lancer à la main |
+| `build_data.py`, `build_evidence.py` | préparation des vrais résultats, à lancer à la main |
 | `ui.py`, `style.css` | éléments partagés et apparence |
 
 ## Calculs

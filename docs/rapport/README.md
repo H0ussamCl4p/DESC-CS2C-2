@@ -16,6 +16,8 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 10 | [Capture des données](09-capture.md) | à compléter à la fin de la capture |
 | 11 | Résultats : Wazuh seul et Wazuh + ML | à écrire après le test final |
 
+La [synthèse demandée](10-synthese.md) est à part. C'est un brouillon : chaque valeur manquante porte la mention `À COMPLÉTER` et la tâche qui la fournit.
+
 ## Règles
 
 - Chaque chiffre vient d'un fichier de mesures du dépôt ou d'une source citée.

@@ -32,11 +32,11 @@ python jobs/ml-pipeline/check_capture.py data/raw/capture
 |---|---|---|
 | L1 | sept applications lisent leurs Secrets, une configuration ou des pods. Parfois un rechargement de 6 à 12 lectures | peut déclencher R4 |
 | L2 | un déploiement lit 2 à 9 Secrets d'un autre namespace et en modifie un | déclenche R2, parfois R1 |
-| L3 | une sauvegarde liste les Secrets d'un ou deux namespaces | déclenche R1 |
+| L3 | une sauvegarde liste les Secrets d'un ou deux namespaces, puis en lit 1 à 5 | déclenche R1, souvent R2 |
 | L4 | une rotation lit puis modifie 2 à 6 Secrets | déclenche souvent R2 |
 | L5 | une erreur de configuration répète 2 à 9 demandes refusées | peut déclencher R3 |
 | A1 | liste des Secrets, puis 2 à 10 lectures rapides | cas évident |
-| A2 | le compte demande ses droits, puis lit 1 à 3 Secrets autorisés | peut ne déclencher aucune règle |
+| A2 | le compte demande ses droits, tente parfois 1 ou 2 lectures au hasard, puis lit 1 à 3 Secrets autorisés | peut ne déclencher aucune règle |
 | A3 | lectures dans 2 ou 3 autres namespaces | accès parfois refusés |
 | A4 | un Secret par minute pendant 6 minutes | seulement dans la partie test |
 
