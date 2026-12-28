@@ -23,7 +23,9 @@ Kubernetes gère des applications placées dans des conteneurs. Le service surve
 
 Si un conteneur est compromis, un attaquant peut voler son jeton et accéder à l'API [23]. Si les droits du compte le permettent, il peut y récupérer des Secrets [22], puis tenter d'atteindre d'autres services. Lister les Secrets suffit : la réponse contient aussi leur contenu [24].
 
-Nous ne voyons pas le vol du jeton, seulement son utilisation. La difficulté est là : une lecture normale et une attaque peuvent donner la même ligne de journal.
+Nous voyons l'utilisation du jeton, pas son vol. Une lecture normale et une attaque peuvent donner la même ligne de journal.
+
+![Cas d'usage d'une application et cas d'abus d'un attaquant](../schemas/cas-abus.svg)
 
 ## 4. Architecture
 
@@ -77,7 +79,7 @@ Les 163 prédictions du test ont été envoyées à Wazuh et toutes retrouvées.
 | R3 | Il reçoit au moins X réponses 403 (accès refusé) en 60 secondes |
 | R4 | Il réussit au moins Y lectures de Secrets en 60 secondes |
 
-X = 5 et Y = 10 étaient provisoires, et la capture a tourné avec ces valeurs. Valeurs finales, fixées sur l'entraînement : X = 2 et Y = 10. Avec toutes les règles, X = 2 trouve 73 des 106 fenêtres d'attaque avec 78 fausses alertes, contre 59 et 72 avec X = 5. Les alertes R3 sont recomptées depuis les journaux avec `recount_r3.py`. Avec X = 5, ce recomptage donne les mêmes fenêtres en alerte que Wazuh, toutes règles réunies. Avec les valeurs provisoires, 7 cas d'essai sur 7 ont donné le résultat attendu. Cela vérifie les règles, pas la qualité de la détection.
+Valeurs fixées sur l'entraînement : X = 2 et Y = 10. La capture a tourné avec X = 5 et Y = 10, provisoires. Avec toutes les règles, X = 2 trouve 73 des 106 fenêtres d'attaque avec 78 fausses alertes, contre 59 et 72 avec X = 5. Les alertes R3 sont recomptées depuis les journaux avec `recount_r3.py`. Avec X = 5, ce recomptage donne les mêmes fenêtres en alerte que Wazuh, toutes règles réunies. Avec les valeurs provisoires, 7 cas d'essai sur 7 ont donné le résultat attendu. Cela vérifie les règles, pas la qualité de la détection.
 
 ## 7. Variables et modèles
 
@@ -124,6 +126,8 @@ La méthode est la prédiction conforme : les seuils sont placés d'après les s
 | Suspecte | au-dessus du seuil haut | alerte, même sans règle Wazuh |
 | Incertaine | entre les deux seuils, inclus | la règle Wazuh décide, le cas est à revoir |
 | Bénigne | en dessous du seuil bas | pas d'alerte finale, même si une règle s'est déclenchée |
+
+![Décision finale selon le score et la règle Wazuh](../schemas/decision.svg)
 
 Le ML peut donc ajouter une bonne ou une fausse alerte, et retirer une fausse ou une bonne alerte. L'alerte Wazuh d'origine reste consultable. Si le seuil bas dépasse le seuil haut, leur milieu devient le seuil unique.
 
@@ -194,7 +198,7 @@ Les règles regardent un seul signe à la fois. Le travail normal de ces comptes
 
 **A4 : même total, fenêtres différentes.** Wazuh seul et Wazuh + ML trouvent chacun 4 fenêtres sur 18, mais le ML en gagne 2 et en perd 2.
 
-**Ce que cela implique.** Le ML ne doit pas supprimer l'alerte d'origine : elle reste consultable dans Wazuh, ce qui permet de retrouver ces 3 attaques.
+L'alerte d'origine reste consultable dans Wazuh : ces 3 attaques peuvent y être retrouvées.
 
 Quatre exemples du 28 décembre, en heure UTC :
 
@@ -205,7 +209,7 @@ Quatre exemples du 28 décembre, en heure UTC :
 | `ops:backup-sa:2026-12-28T13:17:00Z` | L3 | R1, R2 | 0,117 | alerte | pas d'alerte |
 | `shop:web-sa:2026-12-28T13:21:00Z` | L1 | aucune | 0,894 | pas d'alerte | alerte |
 
-1. **Attaque gagnée.** Le compte demande seulement la liste de ses propres droits. Aucune règle ne surveille cette demande.
+1. **Attaque gagnée.** Le compte demande seulement la liste de ses propres droits. Aucune règle ne surveille cette demande. Voir la [séquence complète](../schemas/sequence.svg).
 2. **Attaque perdue.** Le compte de déploiement liste les Secrets de son namespace, puis en lit quatre. Cela ressemble à un déploiement normal, qui lit aussi plusieurs Secrets.
 3. **Fausse alerte retirée.** La sauvegarde liste et lit les Secrets d'un autre namespace. C'est son travail, mais les règles ne le savent pas.
 4. **Fausse alerte ajoutée.** L'application lit ses Secrets huit fois en huit secondes, depuis une adresse IP nouvelle.
@@ -220,8 +224,8 @@ Ces explications décrivent les événements de chaque fenêtre. Nous n'avons pa
 - **R3 recomptée.** La capture a tourné avec X = 5. Les alertes R3 à X = 2 viennent d'un recomptage des journaux.
 - **Objectif d'erreur dépassé d'un côté.** 6,7 % des attaques connues sont classées bénignes, pour 5 % visés. Cela représente 3 fenêtres sur 45.
 - **Capture courte.** Deux heures au lieu des six prévues.
-- **Peu de fenêtres de calibration.** 19 par classe est un minimum de calcul, pas une taille confortable. Les auteurs de la méthode conseillent environ 1 000 points [21].
-- **Minutes voisines liées.** Elles se ressemblent, alors que la garantie suppose des données comparables entre calibration et test. Les 5 % sont un objectif à vérifier, pas une promesse [21]. Ils ne couvrent pas A4.
+- **Peu de fenêtres de calibration.** 30 fenêtres d'attaque, pour un minimum de 19. Les auteurs de la méthode conseillent environ 1 000 points [21].
+- **Minutes voisines liées.** Elles se ressemblent, alors que la garantie suppose des données comparables entre calibration et test. Les 5 % sont un objectif [21] et ne couvrent pas A4.
 - **Un seul serveur.** S'il s'arrête, la collecte s'arrête.
 - **Même équipe pour les attaques et les règles.** Nos choix ont pu influencer les deux.
 - **Composants internes de Kubernetes non audités.** Un vol de leurs jetons ne serait pas vu.

@@ -1,6 +1,6 @@
 # Références
 
-Chaque résultat cité a été vérifié dans le texte de l'article. La dernière colonne dit ce que nous n'avons pas le droit d'en conclure.
+Chaque résultat cité a été vérifié dans le texte de l'article. La dernière colonne donne les limites de chaque source.
 
 | N° | Référence | Résultat vérifié | Usage dans le projet | Limite |
 |---|---|---|---|---|
@@ -31,18 +31,18 @@ Chaque résultat cité a été vérifié dans le texte de l'article. La dernièr
 | 25 | Kubernetes, [Auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/) | En mode `batch`, les événements sont perdus si la mémoire tampon déborde. Le mode par défaut du fichier journal est `blocking`. `apiserver_audit_error_total` compte les événements perdus à l'export | Contrôle de la capture : vérifier le mode et relever ce compteur avant et après | Le compteur ne couvre que l'API server, pas la lecture du fichier par Wazuh ni les étapes suivantes |
 | 26 | Sekar, Kimm et Aich, [eAudit: A Fast, Scalable and Deployable Audit Data Collection System](https://par.nsf.gov/servlets/purl/10554458), Stony Brook University | Sous forte charge, des outils de collecte perdent la majorité des événements : environ 66 % pour CamFlow et 98 % pour PROVBPF sur un des tests (section 2.1) | Une capture ne doit pas être supposée complète : comparer les requêtes envoyées et les événements reçus | Appels système Linux sous charge intense, pas journal d'audit Kubernetes. Ces taux ne sont pas transposables |
 
-## Pourquoi au moins 19 fenêtres par classe
+## Minimum de 19 fenêtres par classe
 
 Ce calcul est le nôtre, à partir de la formule de la référence 21. Le seuil est le score de rang ⌈(n+1)(1-α)⌉. Ce rang doit exister, donc être inférieur ou égal à n. Avec α = 5 % :
 
 - n = 18 : ⌈19 × 0,95⌉ = 19, supérieur à 18. Aucun seuil fini ne donne la garantie.
 - n = 19 : ⌈20 × 0,95⌉ = 19. Le seuil est le score le plus extrême des 19 fenêtres.
 
-19 est donc un minimum pour que le calcul existe, pas une taille confortable. Une seule fenêtre inhabituelle fixe alors le seuil. D'après la loi Beta donnée en section 3.2 de l'article, si les fenêtres sont indépendantes et de même loi, il reste environ 13,5 % de risque que le taux d'erreur réel dépasse 10 % (0,9 puissance 19). La garantie de 5 % est une moyenne sur toutes les calibrations possibles, pas une promesse pour notre seule capture.
+19 est donc un minimum de calcul. Une seule fenêtre inhabituelle fixe alors le seuil. D'après la loi Beta donnée en section 3.2 de l'article, si les fenêtres sont indépendantes et de même loi, il reste environ 13,5 % de risque que le taux d'erreur réel dépasse 10 % (0,9 puissance 19). La garantie de 5 % est une moyenne sur toutes les calibrations possibles, pas une promesse pour notre seule capture.
 
 Dans une capture, les fenêtres d'une même exécution se ressemblent. Il faut donc viser nettement plus de 19 fenêtres, venant de plusieurs exécutions séparées, et présenter les 5 % comme un objectif à vérifier sur le test.
 
-## Ce que JANUS change pour nous
+## Apport de JANUS
 
 - Les auteurs notent qu'un droit sensible peut aussi être utilisé par une application légitime. L'usage d'un droit seul ne prouve donc pas une attaque : c'est une variable parmi d'autres.
 - Ils notent aussi qu'un changement de rôle peut rendre les informations RBAC enregistrées invalides. Notre fichier `rbac.json` est un instantané : les droits ne doivent pas changer pendant la capture.

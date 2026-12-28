@@ -1,8 +1,6 @@
 # Réinstallation avec le README (T29)
 
-**Question.** Peut-on installer le projet sur un autre ordinateur en suivant le README ?
-
-**Réponse.** Oui, pour l'installation locale. Le 28 décembre 2026, P2 a installé Wazuh et le cluster sur son PC, et les 112 tests ont réussi.
+Installation locale réussie. Le 28 décembre 2026, P2 a installé Wazuh et le cluster sur son PC, et les 112 tests ont réussi.
 
 ## Conditions
 

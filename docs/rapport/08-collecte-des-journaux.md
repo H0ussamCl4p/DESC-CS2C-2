@@ -1,10 +1,8 @@
 # Collecte des journaux d'audit
 
-**Question.** Comment être sûr qu'un accès à un Secret arrive dans Wazuh, avec la bonne heure et sans montrer le contenu du Secret ?
+L'API Kubernetes écrit un fichier, et Wazuh le lit. Sur 62 demandes de test, dont 44 sur des Secrets, les 62 ont été retrouvées dans Wazuh, sans doublon. L'exigence E1 est remplie.
 
-**Réponse.** L'API Kubernetes écrit un fichier, et Wazuh le lit. Sur 62 demandes de test, dont 44 sur des Secrets, les 62 ont été retrouvées dans Wazuh, sans doublon. L'exigence E1 est remplie.
-
-## Le trajet d'une ligne
+## Trajet d'une ligne
 
 | Étape | Ce qui se passe | Réglage |
 |---|---|---|
@@ -18,7 +16,7 @@
 
 `infra/setup.py` crée le fichier avant de démarrer Wazuh. Sans cela, les premières lignes étaient ignorées.
 
-## Les choix
+## Choix
 
 **Un fichier plutôt qu'un webhook.** Wazuh a publié les deux méthodes : un webhook reçu sur son serveur [13], et un fichier lu par un agent [14]. Ici, le cluster et Wazuh sont sur la même machine. Wazuh lit donc le fichier directement : pas d'agent, ni de service web à installer, protéger et surveiller. Le fichier garde aussi les lignes pendant un arrêt de Wazuh. La reprise après un tel arrêt n'a pas été mesurée.
 

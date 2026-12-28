@@ -35,7 +35,7 @@ L'attaque lente, absente de l'entraînement, n'est pas mieux détectée : 4 fen�
 
 ![Le système complet : cluster kind et Wazuh sur un serveur, extraction, variables, modèle et Streamlit sur les ordinateurs de l'équipe](docs/schemas/pipeline.svg)
 
-Le détail est dans [l'architecture](docs/architecture.md).
+Cas d'abus, séquence d'une attaque, décision et exigences : [architecture](docs/architecture.md).
 
 ## Démarrage rapide, avec le serveur partagé
 

@@ -17,10 +17,10 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 11 | [Résultats : Wazuh seul et Wazuh + ML](10-synthese.md#10-résultats-comparés) | dans la synthèse, sections 10 à 12 |
 | 12 | [Réinstallation avec le README (T29)](11-reinstallation.md) | prête |
 
-La [synthèse demandée](10-synthese.md) est à part. Toutes les valeurs y sont.
+La [synthèse demandée](10-synthese.md) est à part.
 
 ## Règles
 
 - Chaque chiffre vient d'un fichier de mesures du dépôt ou d'une source citée.
-- Les limites restent dans le texte : elles font partie du résultat.
+- Les limites restent dans le texte.
 - La synthèse demandée est courte. Garder pour chaque fiche l'image, la conclusion et les limites, et mettre le reste en annexe.

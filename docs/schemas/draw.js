@@ -15,6 +15,8 @@ const YELLOW = "#fff3bf";
 const BLUE = "#d0ebff";
 const GREEN = "#d3f9d8";
 const RED = "#ffe3e3";
+const ORANGE = "#ffe8cc";
+const GREY = "#f1f3f5";
 const WHITE = "#ffffff";
 
 class Sketch {
@@ -70,6 +72,41 @@ class Sketch {
     }
   }
 
+  title(content) {
+    this.text(40, 54, content, { size: 38 });
+  }
+
+  note(content) {
+    this.text(40, this.height - 26, content, { size: 21, color: MUTED });
+  }
+
+  ellipse(x, y, width, height, fill, lines) {
+    this.add(this.generator.ellipse(x, y, width, height, this.options({ fill, fillStyle: "solid" })));
+    lines.forEach((content, index) => {
+      this.text(x, y + 8 + (index - (lines.length - 1) / 2) * 26, content, { size: 23, align: "center" });
+    });
+  }
+
+  actor(x, y, fill, name, note) {
+    this.add(this.generator.circle(x, y, 44, this.options({ fill, fillStyle: "solid" })));
+    this.line(x, y + 22, x, y + 85);
+    this.line(x - 32, y + 45, x + 32, y + 45);
+    this.line(x, y + 85, x - 28, y + 128);
+    this.line(x, y + 85, x + 28, y + 128);
+    this.text(x, y + 162, name, { size: 26, align: "center" });
+    this.text(x, y + 188, note, { size: 20, color: MUTED, align: "center" });
+  }
+
+  diamond(x, y, width, height, lines) {
+    this.add(this.generator.polygon(
+      [[x, y - height / 2], [x + width / 2, y], [x, y + height / 2], [x - width / 2, y]],
+      this.options({ fill: YELLOW, fillStyle: "solid" }),
+    ));
+    lines.forEach((content, index) => {
+      this.text(x, y + 8 + (index - (lines.length - 1) / 2) * 26, content, { size: 23, align: "center" });
+    });
+  }
+
   save(name, title) {
     const svg = [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" role="img">`,
@@ -84,8 +121,8 @@ class Sketch {
 }
 
 function drawPipeline() {
-  const s = new Sketch(1360, 910);
-  s.text(40, 52, "Du journal à l'alerte : le système complet", { size: 38 });
+  const s = new Sketch(1360, 860);
+  s.title("Architecture complète");
 
   s.box(40, 80, 1280, 360, WHITE, "");
   s.text(65, 118, "Un serveur AWS", { size: 27 });
@@ -132,13 +169,12 @@ function drawPipeline() {
   s.text(964, 610, "prédictions", { size: 20 });
   s.text(1214, 610, "événements", { size: 20 });
 
-  s.text(1320, 877, "Le même programme Rust sert à l'entraînement et à la détection.", { size: 21, color: MUTED, align: "right" });
-  s.save("pipeline.svg", "Du journal à l'alerte : le système complet");
+  s.save("pipeline.svg", "Architecture complète");
 }
 
 function drawServer() {
-  const s = new Sketch(1200, 600);
-  s.text(40, 52, "Un seul Wazuh pour toute l'équipe", { size: 38 });
+  const s = new Sketch(1200, 565);
+  s.title("Serveur partagé");
   s.text(40, 115, "Ordinateurs de l'équipe", { size: 25 });
   s.box(40, 140, 290, 110, GREEN, "Règles et écran", ["navigateur"]);
   s.box(40, 275, 290, 110, GREEN, "Essais", ["kubectl et Python"]);
@@ -156,14 +192,13 @@ function drawServer() {
   s.text(516, 300, "HTTPS", { size: 23, align: "center" });
   s.text(516, 365, "mot de passe", { size: 20, color: MUTED, align: "center" });
   s.text(516, 390, "et adresse autorisée", { size: 20, color: MUTED, align: "center" });
-  s.text(40, 570, "Seules les adresses autorisées peuvent se connecter.", { size: 22, color: MUTED });
   s.save("serveur.svg", "Serveur partagé et accès de l'équipe");
 }
 
 function drawWindow() {
   const s = new Sketch(1200, 700);
-  s.text(40, 52, "Une minute d'activité devient une ligne de variables", { size: 36 });
-  s.text(40, 88, "Compte shop:cart-sa, fenêtre de 01:15:00 à 01:16:00. Exemple fictif, vérifié à la main.", { size: 21, color: MUTED });
+  s.title("Calcul des variables d'une fenêtre");
+  s.text(40, 88, "shop:cart-sa, de 01:15:00 à 01:16:00. Exemple fictif, vérifié à la main.", { size: 21, color: MUTED });
 
   const requests = [
     ["01:15:05", "create selfsubjectrulesreviews", 201],
@@ -207,8 +242,8 @@ function drawWindow() {
     s.text(745, y, name, { size: 23 });
     s.text(1125, y, value, { size: 25, align: "right" });
   });
-  s.text(50, 672, "En rouge : requête refusée. Les règles Wazuh ne servent pas à ce calcul.", { size: 21, color: MUTED });
-  s.save("fenetre.svg", "Une minute d'activité devient une ligne de variables");
+  s.note("En rouge : requête refusée.");
+  s.save("fenetre.svg", "Calcul des variables d'une fenêtre");
 }
 
 function drawBars(s, { x, top = 115, width = 330, title, digits, unit = "" }, entries) {
@@ -219,7 +254,7 @@ function drawBars(s, { x, top = 115, width = 330, title, digits, unit = "" }, en
     const y = top + 30 + index * 80;
     const end = scale(entry.value);
     s.add(s.generator.rectangle(x, y, end, 46, s.options({
-      fill: entry.color, fillStyle: "hachure", hachureGap: 6, fillWeight: 2, roughness: 0.7,
+      fill: entry.color, fillStyle: "solid",
     })));
     s.text(x - 14, y + 32, entry.name, { size: 25, align: "right" });
     let right = x + end;
@@ -243,7 +278,7 @@ function drawBenchmark() {
   const [, ...lines] = readFileSync(new URL("../../libs/features-rs/bench/runs.csv", here), "utf8").trim().split("\n");
   const runs = lines.map((line) => line.split(","));
   const size = Math.max(...runs.map((run) => Number(run[0])));
-  const versions = [["C++", "#f47230"], ["Rust", "#257de0"], ["Python", "#00b894"]];
+  const versions = [["C++", ORANGE], ["Rust", BLUE], ["Python", GREEN]];
   const stats = versions.map(([name, color]) => {
     const selected = runs.filter((run) => Number(run[0]) === size && run[1] === name);
     const times = selected.map((run) => Number(run[3]));
@@ -253,20 +288,19 @@ function drawBenchmark() {
     return { name, color, mean, margin, memory: Math.max(...selected.map((run) => Number(run[4]))) };
   });
 
-  const s = new Sketch(1200, 470);
-  s.text(40, 52, `Calcul des variables sur ${size.toLocaleString("fr-FR").replace(/\s/g, " ")} événements`, { size: 36 });
+  const s = new Sketch(1200, 440);
+  s.title("C++, Rust et Python");
   drawBars(s, { x: 130, title: "Temps moyen (s)", digits: 2 }, stats.map((v) => (
     { ...v, value: v.mean, low: v.mean - v.margin, high: v.mean + v.margin })));
   drawBars(s, { x: 720, title: "Mémoire maximale (Mio)", digits: 0 }, stats.map((v) => ({ ...v, value: v.memory })));
-  s.text(40, 415, "30 lancements par version. Les traits noirs donnent l'intervalle de confiance à 95 % du temps moyen.", { size: 21, color: MUTED });
-  s.text(40, 443, "Le délai disponible est de 60 s : les trois versions conviennent.", { size: 21, color: MUTED });
-  s.save("benchmark.svg", "Comparaison de C++, Rust et Python");
+  s.note(`${formatNumber(size, 0)} événements, 30 lancements par version. Trait noir : intervalle de confiance à 95 %.`);
+  s.save("benchmark.svg", "Temps et mémoire de C++, Rust et Python");
 }
 
 const SOLUTIONS = [
-  ["runc", "Docker + runc", "#f47230"],
-  ["crun", "Docker + crun", "#257de0"],
-  ["kiri", "Kiri", "#00b894"],
+  ["runc", "Docker + runc", ORANGE],
+  ["crun", "Docker + crun", BLUE],
+  ["kiri", "Kiri", GREEN],
 ];
 
 function readContainerRuns() {
@@ -290,43 +324,40 @@ function summarize(runs, measure) {
 
 function drawEngines() {
   const runs = readContainerRuns();
-  const s = new Sketch(1200, 470);
-  s.text(40, 52, "Kiri démarre plus vite et utilise moins de mémoire", { size: 36 });
+  const s = new Sketch(1200, 440);
+  s.title("Moteurs de conteneurs");
   drawBars(s, { x: 190, width: 280, title: "Lancer un conteneur (ms)", digits: 0 }, summarize(runs, "container_run"));
   drawBars(s, { x: 780, width: 280, title: "Mémoire du moteur (Mio)", digits: 0 }, summarize(runs, "engine_memory_5"));
-  s.text(40, 415, "Médianes. Trait noir : la moitié centrale des 30 mesures de temps.", { size: 21, color: MUTED });
-  s.text(40, 443, "Mémoire du moteur mesurée avec 5 conteneurs allumés, sans compter les applications.", { size: 21, color: MUTED });
+  s.note("Médianes. Trait noir : moitié centrale des mesures. Mémoire du moteur avec 5 conteneurs.");
   s.save("moteurs.svg", "Temps de lancement et mémoire de Docker avec runc, Docker avec crun et Kiri");
 }
 
 function drawApplication() {
   const runs = readContainerRuns();
-  const s = new Sketch(1200, 470);
-  s.text(40, 52, "Pour notre application, pas de différence démontrée", { size: 36 });
+  const s = new Sketch(1200, 440);
+  s.title("Streamlit selon le moteur");
   drawBars(s, { x: 190, width: 260, title: "Démarrer Streamlit (ms)", digits: 0 }, summarize(runs, "app_start"));
   drawBars(s, { x: 780, width: 280, title: "Mémoire de Streamlit (Mio)", digits: 0 }, summarize(runs, "app_memory"));
-  s.text(40, 415, "Médianes de 10 mesures. Trait noir : la moitié centrale des mesures.", { size: 21, color: MUTED });
-  s.text(40, 443, "Les temps se recouvrent largement : l'essentiel est le démarrage de Python et de Streamlit.", { size: 21, color: MUTED });
+  s.note("Médianes de 10 mesures. Trait noir : moitié centrale des mesures.");
   s.save("application.svg", "Démarrage et mémoire de Streamlit selon le moteur");
 }
 
 function drawImages() {
-  const s = new Sketch(1200, 390);
+  const s = new Sketch(1200, 360);
   const entries = (simple, light) => [
-    { name: "simple", color: "#868e96", value: simple },
-    { name: "optimisée", color: "#7048e8", value: light },
+    { name: "simple", color: GREY, value: simple },
+    { name: "optimisée", color: BLUE, value: light },
   ];
-  s.text(40, 52, "Image de Streamlit : avant et après", { size: 36 });
+  s.title("Image Streamlit, avant et après");
   drawBars(s, { x: 170, width: 300, title: "Taille de l'image (Mo)", digits: 0 }, entries(1430, 724));
-  drawBars(s, { x: 760, width: 300, title: "Mémoire après visite des 5 pages (Mio)", digits: 0 }, entries(175, 132));
-  s.text(40, 335, "Une seule mesure de mémoire par version : c'est un ordre de grandeur.", { size: 21, color: MUTED });
-  s.text(40, 363, "La mémoire baisse car l'assistant n'utilise plus scikit-learn.", { size: 21, color: MUTED });
+  drawBars(s, { x: 760, width: 300, title: "Mémoire (Mio)", digits: 0 }, entries(175, 132));
+  s.note("Mémoire mesurée une fois par version, après la visite des 5 pages.");
   s.save("images.svg", "Taille et mémoire de l'image Streamlit, avant et après optimisation");
 }
 
 function drawFailure() {
-  const s = new Sketch(1200, 560);
-  s.text(40, 52, "Si le moteur Docker tombe en panne, que devient l'application ?", { size: 36 });
+  const s = new Sketch(1200, 530);
+  s.title("Panne du moteur Docker");
   const start = 330;
   const restart = 690;
   const end = 1150;
@@ -347,9 +378,141 @@ function drawFailure() {
       s.text((from + to) / 2, y + 37, up ? "répond" : "arrêtée", { size: 22, align: "center" });
     }
   });
-  s.text(40, 505, "Observé avec Docker 29.10.2 et un arrêt brutal du moteur. Les durées ne sont pas à l'échelle.", { size: 21, color: MUTED });
-  s.text(40, 533, "Si l'ordinateur tombe en panne, tout s'arrête dans les trois cas.", { size: 21, color: MUTED });
+  s.note("Docker 29.10.2, arrêt brutal du moteur. Durées non à l'échelle.");
   s.save("panne.svg", "Effet d'une panne du moteur Docker sur l'application selon le réglage");
+}
+
+function drawMisuse() {
+  const s = new Sketch(1360, 760);
+  s.title("Usages et attaques");
+  s.add(s.generator.rectangle(220, 90, 920, 590, s.options()));
+  s.text(245, 126, "Cluster Kubernetes surveillé par Wazuh", { size: 25 });
+
+  s.actor(110, 290, GREEN, "Application", "compte de service");
+  s.actor(1250, 290, RED, "Attaquant", "jeton volé");
+
+  ["Lire ses Secrets", "Déployer", "Sauvegarder", "Changer les Secrets"].forEach((name, index) => {
+    const y = 200 + index * 125;
+    s.line(152, 335, 262, y);
+    s.ellipse(375, y, 220, 82, GREEN, [name]);
+  });
+  [
+    ["Lister puis lire", "tous les Secrets"],
+    ["Lire les Secrets", "d'autres espaces"],
+    ["Tester ses droits,", "puis lire un Secret"],
+    ["Lire lentement,", "un Secret par minute"],
+  ].forEach((lines, index) => {
+    const y = 200 + index * 125;
+    s.line(1208, 335, 1108, y);
+    s.ellipse(985, y, 240, 92, RED, lines);
+  });
+  s.ellipse(655, 262, 190, 90, YELLOW, ["Règles Wazuh", "R1 à R4"]);
+  s.ellipse(655, 450, 190, 90, BLUE, ["Modèle ML"]);
+  const dash = { strokeLineDash: [8, 7] };
+  s.arrow(752, 252, 860, 205, dash);
+  s.arrow(752, 272, 860, 320, dash);
+  s.arrow(752, 450, 860, 450, dash);
+  s.text(778, 212, "détecte", { size: 20, color: MUTED, align: "center" });
+  s.text(806, 435, "détecte", { size: 20, color: MUTED, align: "center" });
+  s.note("Flèche : meilleure détection pendant le test. L'attaque lente est peu vue, 4 fenêtres sur 18 dans les deux cas.");
+  s.save("cas-abus.svg", "Cas d'usage et cas d'abus");
+}
+
+function drawSequence() {
+  const s = new Sketch(1360, 940);
+  s.title("Séquence d'une attaque");
+  const names = [["Attaquant", RED], ["API Kubernetes", WHITE], ["Wazuh", YELLOW], ["Python et Rust", GREEN], ["Modèle", BLUE]];
+  const at = names.map((_, index) => 150 + index * 265);
+  names.forEach(([name, fill], index) => {
+    s.box(at[index] - 100, 90, 200, 62, fill, name);
+    s.line(at[index], 158, at[index], 870, { roughness: 0.5, strokeLineDash: [9, 9], stroke: MUTED });
+  });
+  const send = (from, to, y, label, back = false) => {
+    const way = Math.sign(to - from);
+    s.arrow(at[from] + way * 6, y, at[to] - way * 6, y, back ? { strokeLineDash: [8, 7] } : {});
+    s.text((at[from] + at[to]) / 2, y - 12, label, { size: 21, align: "center" });
+  };
+  const event = (index, y, fill, lines) => {
+    s.add(s.generator.rectangle(at[index] - 118, y, 236, 28 + lines.length * 26, s.options({ fill, fillStyle: "solid" })));
+    lines.forEach((content, line) => s.text(at[index], y + 34 + line * 26, content, { size: 21, align: "center" }));
+  };
+  send(0, 1, 215, "liste de mes droits ?");
+  send(1, 0, 270, "droits du compte", true);
+  send(1, 2, 325, "journal, 13:24:53");
+  event(2, 350, WHITE, ["aucune règle", "déclenchée"]);
+  send(3, 2, 490, "événements ?");
+  send(2, 3, 545, "la minute 13:24", true);
+  send(3, 4, 600, "12 variables");
+  send(4, 3, 655, "score 0,996", true);
+  send(3, 2, 710, "décision : alerte");
+  event(2, 735, RED, ["règle 100201", "alerte à 18:00:18"]);
+  s.note("Fenêtre réelle ops:backup-sa, 28 décembre 2026, heure UTC. Prédictions envoyées par lot après le test.");
+  s.save("sequence.svg", "Séquence d'une attaque détectée par le modèle");
+}
+
+function drawDecision() {
+  const s = new Sketch(1360, 640);
+  s.title("Décision finale");
+  s.box(470, 95, 720, 70, RED, "Alerte");
+  s.box(470, 490, 720, 70, GREEN, "Pas d'alerte");
+  for (const y of [130, 525]) {
+    s.arrow(1198, y, 1262, y);
+    s.add(s.generator.circle(1290, y, 40, s.options()));
+    s.add(s.generator.circle(1290, y, 22, s.options({ fill: INK, fillStyle: "solid" })));
+  }
+  const y = 328;
+  s.add(s.generator.circle(65, y, 32, s.options({ fill: INK, fillStyle: "solid" })));
+  s.arrow(88, y, 132, y);
+  s.box(140, y - 48, 200, 96, BLUE, "Score", ["entre 0 et 1"]);
+  s.arrow(348, y, 432, y);
+  s.diamond(530, y, 180, 130, ["score", "> 0,46 ?"]);
+  s.arrow(530, y - 70, 530, 175);
+  s.text(545, 220, "oui", { size: 22 });
+  s.arrow(626, y, 692, y);
+  s.text(658, y - 14, "non", { size: 22, align: "center" });
+  s.diamond(790, y, 180, 130, ["score", "< 0,17 ?"]);
+  s.arrow(790, y + 70, 790, 480);
+  s.text(805, 440, "oui", { size: 22 });
+  s.arrow(886, y, 952, y);
+  s.text(918, y - 14, "non", { size: 22, align: "center" });
+  s.diamond(1070, y, 220, 150, ["règle Wazuh", "déclenchée ?"]);
+  s.arrow(1070, y - 80, 1070, 175);
+  s.text(1085, 220, "oui", { size: 22 });
+  s.arrow(1070, y + 80, 1070, 480);
+  s.text(1085, 450, "non", { size: 22 });
+  s.text(1190, y - 4, "cas marqué", { size: 21, color: MUTED });
+  s.text(1190, y + 22, "à vérifier", { size: 21, color: MUTED });
+  s.note("Seuils fixés avant le test.");
+  s.save("decision.svg", "Décision finale selon le score et la règle Wazuh");
+}
+
+function drawRequirements() {
+  const s = new Sketch(1360, 930);
+  s.title("Exigences et preuves");
+  s.text(210, 108, "Réalisation", { size: 26, align: "center" });
+  s.text(680, 108, "Exigence", { size: 26, align: "center" });
+  s.text(1150, 108, "Vérification", { size: 26, align: "center" });
+  const rows = [
+    ["Collecte", "E1, E2", ["Journal d'audit", "extract.py"], ["3 777 appels sur 3 777", "retrouvés dans Wazuh"]],
+    ["Règles et écran", "E3, E4", ["Règles R1 à R4", "tableau de bord Wazuh"], ["11 essais sur 11", "wazuh-logtest"]],
+    ["Modèle", "E5, E6, E13, E14, E15", ["Random Forest, deux seuils", "variables RBAC, Rust"], ["784 fenêtres", "Rust = Python"]],
+    ["Retour dans Wazuh", "E8, E9", ["send.py", "règle ML 100201"], ["163 prédictions", "54 alertes"]],
+    ["Évaluation", "E7, E10, E11", ["Test après le gel", "Streamlit"], ["P4 et P5", "mêmes résultats"]],
+    ["Réinstallation", "E12", ["README", "setup.py"], ["PC de P2", "112 tests réussis"]],
+  ];
+  const dash = { strokeLineDash: [8, 7] };
+  rows.forEach(([name, codes, made, proof], index) => {
+    const y = 130 + index * 124;
+    s.box(60, y, 300, 96, GREEN, made[0], [made[1]]);
+    s.box(530, y, 300, 96, YELLOW, name, [codes]);
+    s.box(1000, y, 300, 96, BLUE, proof[0], [proof[1]]);
+    s.arrow(368, y + 48, 522, y + 48, dash);
+    s.arrow(992, y + 48, 838, y + 48, dash);
+    s.text(442, y + 36, "satisfy", { size: 20, color: MUTED, align: "center" });
+    s.text(918, y + 36, "verify", { size: 20, color: MUTED, align: "center" });
+  });
+  s.note("Notation SysML. E16, modèle exécuté en Rust, est un bonus non réalisé.");
+  s.save("exigences.svg", "Exigences, réalisation et vérification");
 }
 
 drawPipeline();
@@ -360,3 +523,7 @@ drawEngines();
 drawApplication();
 drawImages();
 drawFailure();
+drawMisuse();
+drawSequence();
+drawDecision();
+drawRequirements();

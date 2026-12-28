@@ -8,11 +8,11 @@ Compare les deux configurations, affiche des exemples d'alertes et montre l'effe
 
 | Page | État |
 |---|---|
-| Accueil | faite |
+| Résumé | faite |
 | Vue 3D | faite, sur les vrais événements de Wazuh |
 | Comparaison, Alertes, Seuils, Modèle | faites et vérifiées avec les vrais résultats du test |
 
-Les vrais résultats ne sont pas dans le dépôt. Sans eux, ces quatre pages montrent des données fictives et l'indiquent. Pour les afficher : [Afficher les vrais résultats](#afficher-les-vrais-résultats). La page Alertes lit des fichiers extraits de Wazuh ; seule la vue 3D lit Wazuh en direct.
+Les vrais résultats ne sont pas dans le dépôt. Sans eux, ces pages montrent des données fictives et l'indiquent. Pour les afficher : [Afficher les vrais résultats](#afficher-les-vrais-résultats). La page Alertes lit des fichiers extraits de Wazuh ; seule la vue 3D lit Wazuh en direct.
 
 ## Lancer
 
@@ -75,7 +75,7 @@ Sources sur les zones AWS : [Availability Zones](https://docs.aws.amazon.com/whi
 
 ## Données
 
-Le dossier `demo/` contient des données fictives, créées par `demo/generate.py`. La page affiche alors « Données fictives : maquette ».
+Le dossier `demo/` contient des données fictives, créées par `demo/generate.py`. La page affiche alors « Données fictives ».
 
 Pour un autre dossier, définir la variable `COMPARISON_DATA`. Il doit contenir :
 
@@ -160,17 +160,18 @@ La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les 
 - Une fenêtre compte une seule fois, même avec plusieurs alertes.
 - Règles Wazuh : alerte si `baseline_hit` vaut `"true"`. Wazuh + ML : alerte si `decision` vaut `alert`.
 - Précision : attaques détectées / alertes. Rappel : attaques détectées / attaques.
+- Page Résumé : attaques connues et activité normale. Seul le graphique par type d'attaque ajoute l'attaque nouvelle.
 - La page n'affiche pas les codes du cahier des charges. « Attaques connues » : A1 à A3 et L1 à L5. « Attaque nouvelle » : A4, absent de l'entraînement. Cette vue ne contient que des attaques, donc la précision et les fausses alertes sont sans objet.
-- Page Seuils : note au-dessus de la limite haute, alerte ; entre les deux, la règle Wazuh décide ; en dessous, pas d'alerte. Si la limite basse dépasse la haute, leur milieu devient la limite unique. `send.py` applique la même règle. Avec nos seuils gelés, 0,17 et 0,46, ce cas ne se présente pas.
+- Page Seuils : score au-dessus du seuil haut, alerte ; entre les deux, la règle Wazuh décide ; en dessous, pas d'alerte. Si le seuil bas dépasse le haut, leur milieu devient le seuil unique. `send.py` applique la même règle. Avec nos seuils gelés, 0,17 et 0,46, ce cas ne se présente pas.
 - La page refuse les fichiers dont les fenêtres sont différentes ou en double.
 
 ## Mise en page
 
-`style.css` est écrit pour le téléphone d'abord. Les blocs `min-width` ajoutent ensuite des colonnes à 560 px, le menu latéral à 900 px et quatre étapes par ligne à 1100 px. Sur téléphone et tablette, la navigation est une barre en bas de l'écran.
+`style.css` est écrit pour le téléphone d'abord. Les blocs `min-width` ajoutent ensuite des colonnes à 560 px, le menu latéral à 900 px et quatre blocs par ligne à 1100 px. Sur téléphone et tablette, la navigation est une barre en bas de l'écran.
 
 ## Assistant
 
-Pandoc, moitié panda, moitié cadenas, ouvre l'assistant en bas à droite. Il s'ouvre seulement au clic. Ses dessins, `src/pandoc.svg` et `src/pandoc-face.svg`, sont originaux. Il n'a pas de lien avec le logiciel libre Pandoc, qui convertit des documents.
+Pandoc, moitié panda, moitié cadenas, ouvre l'assistant en bas à droite. Ses dessins sont originaux : `src/pandoc-face.svg`, et `src/pandoc.svg`, version entière non affichée. Il n'a pas de lien avec le logiciel libre Pandoc, qui convertit des documents.
 
 L'assistant reconnaît le sujet d'une question (TF-IDF et similarité cosinus), puis affiche une réponse écrite par l'équipe avec les chiffres de la page. Le calcul est écrit en Python simple, et un test vérifie que les scores sont ceux de scikit-learn. Ce n'est pas une IA générative : il n'invente pas de réponse, n'a pas besoin de clé et n'envoie pas la question sur internet.
 

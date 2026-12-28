@@ -36,31 +36,31 @@ def board(values):
     data, problem = None, ""
     if choice == LIVE:
         if not values["WAZUH_INDEXER_PASSWORD"]:
-            problem = "Pas de fichier .env : la vue en direct a besoin de l'accès à Wazuh."
+            problem = "Fichier .env absent."
         else:
             try:
                 data = read(values)
             except (requests.RequestException, KeyError, ValueError):
-                problem = "Wazuh ne répond pas. Vérifier que le serveur est allumé et que votre adresse est autorisée."
+                problem = "Wazuh ne répond pas : serveur éteint ou adresse non autorisée."
     if data is None:
         data = live.replay(HERE / "replay.json")
 
     if problem:
-        message = f'<b class="warning">{problem}</b> Voici le rejeu d\'un vrai essai du 28 décembre 2026.'
+        message = f'<b class="warning">{problem}</b> Rejeu d\'un essai du 28 décembre 2026.'
     elif choice == REPLAY:
-        message = "Rejeu d'un vrai essai du 28 décembre 2026 : 31 demandes, 4 alertes."
+        message = "Rejeu d'un essai du 28 décembre 2026 : 31 demandes, 4 alertes."
     elif data["stats"]["recent"]:
-        message = f"Connecté à Wazuh. {data['stats']['recent']} événements dans les 5 dernières minutes."
+        message = f"Connecté à Wazuh. {data['stats']['recent']} événements en 5 minutes."
     else:
-        message = "Connecté à Wazuh. Aucune demande depuis 5 minutes : c'est calme."
+        message = "Connecté à Wazuh. Aucune demande depuis 5 minutes."
     st.html(f'<p class="note" role="status">{message}</p>')
     scene(data=data, key="architecture")
-    st.html(f'<div class="panel"><h2>Dernières demandes</h2><p>Heure UTC. Le trajet est ralenti pour rester visible.</p>{journal(data["events"])}</div>')
+    st.html(f'<div class="panel"><h2>Derniers événements</h2><p>Heure UTC</p>{journal(data["events"])}</div>')
 
 
 def show():
     values = live.settings()
-    ui.heading("Le projet en 3D", "Suivez une demande, du cluster Kubernetes jusqu'à l'alerte Wazuh.")
+    ui.heading("Vue 3D", "Du cluster Kubernetes à l'alerte Wazuh")
     with st.container(key="source_box"):
         st.segmented_control("Source", [LIVE, REPLAY], default=LIVE if values["WAZUH_INDEXER_PASSWORD"] else REPLAY,
                              key="source", required=True, label_visibility="collapsed")

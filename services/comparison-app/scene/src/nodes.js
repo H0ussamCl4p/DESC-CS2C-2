@@ -46,12 +46,12 @@ export const NODES = [
   },
   {
     id: "laptops", view: "team", at: [-9, 0, 11], label: "Équipe",
-    plain: "Cinq étudiants travaillent sur le même serveur, sans rien installer de lourd.",
+    plain: "Cinq étudiants travaillent sur le même serveur.",
     tech: "Accès par un lien HTTPS, avec un compte limité.",
   },
   {
     id: "firewall", view: "access", at: [0, 0, 6.9], label: "Pare-feu",
-    plain: "Un mur laisse passer seulement les adresses autorisées.",
+    plain: "Il laisse passer seulement les adresses autorisées.",
     tech: "Groupe de sécurité AWS. Le port 80 reste ouvert, pour le certificat seulement.",
   },
   {
@@ -66,7 +66,7 @@ export const NODES = [
   },
   {
     id: "api", view: "kube", at: [-6.8, 0, -0.9], label: "API Kubernetes", stat: "cluster",
-    plain: "Le guichet du cluster : toute demande passe par lui. Il accepte ou refuse.",
+    plain: "Toute demande passe par elle. Elle accepte ou refuse.",
     tech: "kube-apiserver, dans un cluster kind à un seul nœud.",
   },
   {
@@ -101,7 +101,7 @@ export const NODES = [
   },
   {
     id: "filebeat", view: "wazuh", at: [5.6, 0, -4.4], label: "Transport",
-    plain: "Un convoyeur envoie ces fichiers vers la base de recherche.",
+    plain: "Il envoie ces fichiers vers la base de recherche.",
     tech: "Filebeat, dans le conteneur du serveur Wazuh.",
   },
   {
@@ -132,7 +132,7 @@ export const NODES = [
   {
     id: "model", view: "team", at: [3.6, 0, 11], label: "Modèle ML", stat: "model",
     plain: "Il donne une note de risque à chaque minute, puis une décision.",
-    tech: "Régression logistique ou Random Forest, avec deux limites calibrées.",
+    tech: "Random Forest, avec deux seuils calibrés.",
   },
   {
     id: "sender", view: "access", at: [4.4, 0, 4.2], label: "Prédictions", stat: "predictions",

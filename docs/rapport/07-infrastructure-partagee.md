@@ -1,10 +1,8 @@
 # Infrastructure partagée et légère
 
-**Question.** Comment donner un Wazuh fiable à cinq personnes, sans cinq installations ?
+Un seul Wazuh pour cinq personnes, au lieu de cinq installations.
 
-![Un serveur, un lien HTTPS pour l'équipe](../schemas/serveur.svg)
-
-*Figure : Wazuh et le cluster sont sur un seul serveur, ouvert aux adresses autorisées.*
+![Serveur partagé et accès HTTPS](../schemas/serveur.svg)
 
 ## Choix
 
@@ -32,11 +30,11 @@ Avec l'écran de Wazuh et le cluster, l'ensemble utilise environ 1,8 Gio de mém
 | Événements du journal d'audit retrouvés dans Wazuh | 332 sur 332, sans doublon |
 | Règles R1 à R4 avec de vrais comptes de service | 7 cas sur 7 conformes, dont les cas juste sous les seuils |
 | Délai entre la demande et l'alerte consultable | 7 à 11 s |
-| Prédiction de test renvoyée dans Wazuh | archivée. La règle ML reste à écrire |
+| Prédiction de test renvoyée dans Wazuh | archivée |
 
 Un défaut a été trouvé pendant ces essais : si le journal n'existe pas encore quand Wazuh démarre, ses premières lignes sont ignorées. Le script crée donc le fichier avant de lancer Wazuh.
 
-## Rendre la référence stable
+## Stabilité des règles
 
 Avec le réglage d'origine, Wazuh traite les événements sur plusieurs fils à la fois. Quand des demandes arrivent presque en même temps, une règle qui compte peut en manquer une. Nous avons envoyé 5 refus par compte, juste au seuil de R3.
 
@@ -45,7 +43,7 @@ Avec le réglage d'origine, Wazuh traite les événements sur plusieurs fils à 
 | Origine, un fil par processeur | 120 | 3 |
 | Le nôtre, un seul fil | 420 | 0 |
 
-Sans ce réglage, la détection de référence changerait d'un essai à l'autre, et la comparaison avec le ML serait faussée. Le réglage est dans `infra/wazuh/local_internal_options.conf`. Une partie des essais avec un seul fil a été envoyée plus lentement : la différence observée reste donc une indication, pas une preuve à elle seule.
+Sans ce réglage, la détection de référence changerait d'un essai à l'autre, et la comparaison avec le ML serait faussée. Le réglage est dans `infra/wazuh/local_internal_options.conf`. Une partie des essais avec un seul fil a été envoyée plus lentement : la différence observée est donc une indication.
 
 ## Sécurité
 
@@ -58,7 +56,7 @@ Sans ce réglage, la détection de référence changerait d'un essai à l'autre,
 ## Limites
 
 - Un seul serveur : s'il tombe en panne, tout s'arrête.
-- Les mesures de mémoire sont ponctuelles : c'est un ordre de grandeur.
+- Les mesures de mémoire sont ponctuelles.
 - Les 7 cas vérifient les règles. Ils ne mesurent pas la qualité de la détection.
 - L'équipe est administratrice du cluster de test. Un membre malveillant pourrait en sortir et atteindre le serveur : ce choix convient à un laboratoire, pas à une production.
 - Les images réduites ne sont pas prises en charge par Wazuh.
