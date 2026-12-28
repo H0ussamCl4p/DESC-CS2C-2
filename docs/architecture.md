@@ -2,7 +2,7 @@
 
 ![Schéma complet : cluster kind et Wazuh sur un serveur AWS, passerelle HTTPS, extraction, variables, modèle et Streamlit sur les ordinateurs de l'équipe](schemas/pipeline.svg)
 
-Ce qui est en pointillés reste à faire : le modèle, l'envoi des prédictions au serveur partagé et la règle ML. La lecture des prédictions par Wazuh a déjà été testée.
+Toute la chaîne a fonctionné : les 163 prédictions du test ont été envoyées à Wazuh, et la règle ML 100201 a créé 54 alertes.
 
 1. Les scénarios envoient des demandes à l'API Kubernetes avec de vrais comptes de service.
 2. L'API écrit chaque demande dans un journal d'audit, que Wazuh lit. Voir [la collecte](rapport/08-collecte-des-journaux.md).
