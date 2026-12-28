@@ -1,0 +1,13 @@
+<group name="k8s_ml,">
+  <rule id="100200" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="source_app">^k8s-ml$</field>
+    <description>Prediction ML recue</description>
+  </rule>
+
+  <rule id="100201" level="12">
+    <if_sid>100200</if_sid>
+    <field name="decision">^alert$</field>
+    <description>ML : $(window_id) score $(score) zone $(zone)</description>
+  </rule>
+</group>
