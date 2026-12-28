@@ -2,8 +2,70 @@
 
 Responsable : P2. Tâches : T4, T9, T14.
 
-Crée les comptes, les droits et les faux Secrets, puis exécute les scénarios L1 à L5 et A1 à A4.
+Crée dix comptes, leurs droits et des faux Secrets dans notre cluster kind, puis joue les scénarios en temps réel. Tous les Secrets contiennent le mot « faux ».
 
-- Sortie : `execution_log.jsonl`.
-- A4 est lancé uniquement pendant la période de test.
-- Les attaques visent uniquement notre cluster kind local.
+## Lancer une capture
+
+Avec le fichier `.env` de l'équipe et un accès au serveur AWS :
+
+```powershell
+python services/traffic-generator/capture.py start --minutes 120
+```
+
+La capture commence environ deux minutes plus tard. Elle tourne sur le serveur : l'ordinateur peut être éteint. Pendant la capture, personne ne lance `infra/essai.py` et personne ne change les droits.
+
+Vérifier la capture (T15), autant de fois que nécessaire :
+
+```powershell
+python services/traffic-generator/capture.py fetch
+```
+
+```powershell
+python jobs/ml-pipeline/check_capture.py data/raw/capture
+```
+
+`--name` choisit le dossier dans `data/raw/`. `stop` arrête la capture.
+
+## Scénarios
+
+| Code | Ce qui est joué | Piège pour la détection |
+|---|---|---|
+| L1 | sept applications lisent leurs Secrets, une configuration ou des pods. Parfois un rechargement de 6 à 12 lectures | peut déclencher R4 |
+| L2 | un déploiement lit 2 à 9 Secrets d'un autre namespace et en modifie un | déclenche R2, parfois R1 |
+| L3 | une sauvegarde liste les Secrets d'un ou deux namespaces | déclenche R1 |
+| L4 | une rotation lit puis modifie 2 à 6 Secrets | déclenche souvent R2 |
+| L5 | une erreur de configuration répète 2 à 9 demandes refusées | peut déclencher R3 |
+| A1 | liste des Secrets, puis 2 à 10 lectures rapides | cas évident |
+| A2 | le compte demande ses droits, puis lit 1 à 3 Secrets autorisés | peut ne déclencher aucune règle |
+| A3 | lectures dans 2 ou 3 autres namespaces | accès parfois refusés |
+| A4 | un Secret par minute pendant 6 minutes | seulement dans la partie test |
+
+Les attaques utilisent le vrai jeton d'un des dix comptes, pendant que son activité normale continue.
+
+## Choix pour ne pas fausser la mesure
+
+- Une attaque sur deux part de la même adresse et du même programme que l'application. L'autre moitié utilise une adresse et un programme tirés au hasard, avec des valeurs que le trafic normal utilise aussi.
+- Les applications changent parfois d'adresse ou de version, comme après un redémarrage.
+- Les adresses sont réelles : le conteneur en possède 40 sur le réseau du cluster.
+- Les nombres d'appels sont tirés au hasard autour des limites des règles, des deux côtés. Ils ont été choisis avant de voir un résultat du modèle et ne changent plus ensuite.
+- Une attaque commence toutes les 45 secondes environ. C'est beaucoup plus que dans la réalité : il en faut assez pour calibrer les seuils. La précision mesurée ne vaut donc pas pour un vrai cluster.
+
+## Fichiers produits
+
+| Fichier de `data/raw/capture/` | Contenu |
+|---|---|
+| `plan.json` | début, fin, début de la partie test, découpage, comptes et graine du tirage |
+| `execution_log.jsonl` | un appel par ligne, format 3 de `contracts/FORMATS.md` |
+| `errors.jsonl` | appels sans réponse, normalement vide |
+| `access.json` | jetons temporaires des comptes, valables 8 heures. Ignoré par Git, ne pas partager |
+
+La même graine redonne exactement le même plan. Le journal contient aussi les étiquettes de la partie test : elles ne servent qu'après le gel.
+
+## Code
+
+| Fichier | Rôle |
+|---|---|
+| `capture.py` | prépare le cluster, lance, récupère ou arrête |
+| `src/environment.py` | namespaces, comptes, droits, faux Secrets |
+| `src/schedule.py` | scénarios et plan de la capture |
+| `src/play.py` | joue le plan à l'heure prévue et écrit le journal |

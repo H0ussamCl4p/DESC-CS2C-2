@@ -48,12 +48,12 @@ Si `low` dépasse `high`, leur milieu devient le seuil unique : alerte à partir
 
 ## Collecte dans Wazuh
 
-À ajouter dans `ossec.conf` par P1 ou P3, avec le chemin du fichier vu par Wazuh. Cette partie n'a pas encore été testée.
+Déjà réglée dans `infra/wazuh/manager.conf`. Une prédiction de test est bien arrivée dans les archives. L'envoi du fichier vers le serveur partagé et la règle ML restent à faire.
 
 ```xml
 <localfile>
   <log_format>json</log_format>
-  <location>/chemin/vers/predictions.jsonl</location>
+  <location>/var/log/desc/predictions.jsonl</location>
 </localfile>
 ```
 
