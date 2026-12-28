@@ -1,6 +1,6 @@
 # Synthèse du projet
 
-**État : version complète du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). P4 et P5 ont calculé séparément les chiffres du test et obtiennent les mêmes (T24). Les numéros entre crochets renvoient aux [références](../references.md).
+**État : version complète du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). Deux calculs séparés des chiffres du test donnent les mêmes valeurs. Les numéros entre crochets renvoient aux [références](../references.md).
 
 ## 1. Question et réponse
 
@@ -38,6 +38,8 @@ Nous voyons l'utilisation du jeton, pas son vol. Une lecture normale et une atta
 5. L'application Streamlit compare les deux configurations.
 
 Les 163 prédictions du test ont été envoyées à Wazuh et toutes retrouvées. Les résultats comparés sont calculés à partir de ces prédictions, pas des alertes de la règle ML. La règle ML porte le numéro 100201. Elle crée une alerte de niveau 12 quand la décision est `alert`, et n'en crée pas quand la décision est `no_alert`. Ces deux cas ont été testés. Sur le serveur, les 163 prédictions ont donné 54 alertes ML, pour les mêmes fenêtres que nos 54 décisions d'alerte. Les prédictions ont été envoyées deux fois, car la règle n'existait pas lors du premier envoi : elles sont en double dans les archives, mais pas dans les alertes. Détails : [architecture](../architecture.md) et [collecte](08-collecte-des-journaux.md).
+
+**Haute disponibilité et scalabilité.** La capture a tourné sur un seul serveur. L'architecture proposée place des copies de Kubernetes, de Wazuh et de Streamlit dans trois zones AWS. Elle n'est pas encore déployée. Détail : [fiche dédiée](12-disponibilite.md).
 
 ## 5. Données et protocole
 
@@ -226,7 +228,6 @@ Ces explications décrivent les événements de chaque fenêtre. Nous n'avons pa
 - **Capture courte.** Deux heures au lieu des six prévues.
 - **Peu de fenêtres de calibration.** 30 fenêtres d'attaque, pour un minimum de 19. Les auteurs de la méthode conseillent environ 1 000 points [21].
 - **Minutes voisines liées.** Elles se ressemblent, alors que la garantie suppose des données comparables entre calibration et test. Les 5 % sont un objectif [21] et ne couvrent pas A4.
-- **Un seul serveur.** S'il s'arrête, la collecte s'arrête.
 - **Même équipe pour les attaques et les règles.** Nos choix ont pu influencer les deux.
 - **Composants internes de Kubernetes non audités.** Un vol de leurs jetons ne serait pas vu.
 

@@ -53,9 +53,12 @@ Sans ce réglage, la détection de référence changerait d'un essai à l'autre,
 - Le compte Wazuh de l'équipe lit les journaux sans pouvoir les modifier. Une écriture et une suppression ont été refusées pendant l'essai.
 - Les mots de passe sont tirés au hasard et restent hors de Git.
 
+## Haute disponibilité
+
+Un seul serveur aujourd'hui. La version à plusieurs serveurs est décrite dans la fiche [haute disponibilité et scalabilité](12-disponibilite.md).
+
 ## Limites
 
-- Un seul serveur : s'il tombe en panne, tout s'arrête.
 - Les mesures de mémoire sont ponctuelles.
 - Les 7 cas vérifient les règles. Ils ne mesurent pas la qualité de la détection.
 - L'équipe est administratrice du cluster de test. Un membre malveillant pourrait en sortir et atteindre le serveur : ce choix convient à un laboratoire, pas à une production.

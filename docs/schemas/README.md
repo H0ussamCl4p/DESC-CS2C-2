@@ -7,6 +7,7 @@
 | `sequence.svg` | séquence d'une attaque du test, UML |
 | `decision.svg` | décision finale, activité UML |
 | `exigences.svg` | exigences, réalisation et vérification, SysML |
+| `disponibilite.svg` | architecture proposée à haute disponibilité |
 | `serveur.svg` | serveur partagé et accès de l'équipe |
 | `fenetre.svg` | calcul des variables pour une fenêtre, à partir de l'exemple vérifié à la main |
 | `benchmark.svg` | temps et mémoire de C++, Rust et Python, lus dans `libs/features-rs/bench/runs.csv` |

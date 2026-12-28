@@ -2,7 +2,7 @@
 
 DESC signifie Détection des Événements de Sécurité Cloud, le titre du sujet.
 
-Responsable : P5. Tâches : T8, T26.
+Tâches du cahier des charges : T8, T26.
 
 Compare les deux configurations, affiche des exemples d'alertes et montre l'effet du seuil.
 
@@ -87,7 +87,7 @@ Pour un autre dossier, définir la variable `COMPARISON_DATA`. Il doit contenir 
 | `evidence.jsonl` | par fenêtre : `window_id`, `rules` (R1 à R4) et `events` (`time`, `verb`, `resource`, `namespace`, `name`, `code`) |
 | `model.json` | découpage des données, modèles comparés, effet des droits RBAC, taille du calibrage et `fictional` |
 
-`train.py`, de P4, écrit `thresholds.json` et `model.json` dans ce format. `evidence.jsonl` et `model.json` sont facultatifs : sans eux, la page concernée affiche le reste.
+`train.py` écrit `thresholds.json` et `model.json` dans ce format. `evidence.jsonl` et `model.json` sont facultatifs : sans eux, la page concernée affiche le reste.
 
 La mention « Données fictives » disparaît seulement si `fictional` vaut `false` dans `thresholds.json` et dans `model.json`.
 
@@ -111,14 +111,14 @@ La capture a tourné avec X = 5. `recount_r3.py` recompte donc les alertes R3 av
 | `data/processed` | `labels_test.csv` et `split.csv`, écrits par `make_labels.py`, `predictions.jsonl`, `thresholds.json`, `model.json` |
 | `data/raw/evaluation` | `events.jsonl`, `alerts.jsonl` |
 
-P2 garde `labels_test.csv` et le donne après le gel. Le programme crée aussi `evidence.jsonl`. Il n'écrit rien si :
+`labels_test.csv` reste privé jusqu'au gel. Le programme crée aussi `evidence.jsonl`. Il n'écrit rien si :
 
 - une fenêtre de test n'a pas d'étiquette ou de prédiction, ou l'inverse ;
 - une décision ne correspond pas aux seuils ;
 - `baseline_hit` ne correspond pas aux alertes Wazuh ;
 - `thresholds.json` ou `model.json` ne contient pas `"fictional": false`.
 
-Lancé le 28 décembre 2026 avec les 163 fenêtres du test et les prédictions du modèle gelé. P4 obtient les mêmes chiffres avec `jobs/ml-pipeline/evaluer_t24.py`.
+Lancé le 28 décembre 2026 avec les 163 fenêtres du test et les prédictions du modèle gelé. Les mêmes chiffres sont obtenus avec `jobs/ml-pipeline/evaluer_t24.py`.
 
 ## Créer `evidence.jsonl` seul
 

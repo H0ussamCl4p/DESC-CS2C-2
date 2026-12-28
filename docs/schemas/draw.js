@@ -497,8 +497,8 @@ function drawRequirements() {
     ["Règles et écran", "E3, E4", ["Règles R1 à R4", "tableau de bord Wazuh"], ["11 essais sur 11", "wazuh-logtest"]],
     ["Modèle", "E5, E6, E13, E14, E15", ["Random Forest, deux seuils", "variables RBAC, Rust"], ["784 fenêtres", "Rust = Python"]],
     ["Retour dans Wazuh", "E8, E9", ["send.py", "règle ML 100201"], ["163 prédictions", "54 alertes"]],
-    ["Évaluation", "E7, E10, E11", ["Test après le gel", "Streamlit"], ["P4 et P5", "mêmes résultats"]],
-    ["Réinstallation", "E12", ["README", "setup.py"], ["PC de P2", "112 tests réussis"]],
+    ["Évaluation", "E7, E10, E11", ["Test après le gel", "Streamlit"], ["Deux calculs séparés", "mêmes résultats"]],
+    ["Réinstallation", "E12", ["README", "setup.py"], ["Un autre PC", "112 tests réussis"]],
   ];
   const dash = { strokeLineDash: [8, 7] };
   rows.forEach(([name, codes, made, proof], index) => {
@@ -515,6 +515,28 @@ function drawRequirements() {
   s.save("exigences.svg", "Exigences, réalisation et vérification");
 }
 
+function drawAvailability() {
+  const s = new Sketch(1360, 930);
+  s.title("Haute disponibilité");
+  s.text(40, 92, "Architecture proposée, non déployée", { size: 23, color: MUTED });
+  s.box(380, 115, 600, 80, RED, "Répartiteur de charge", ["une adresse pour l'équipe et les agents"]);
+  const roles = ["nœud maître", "nœud de travail", "nœud de travail"];
+  roles.forEach((role, index) => {
+    const x = 40 + index * 440;
+    s.add(s.generator.rectangle(x, 270, 400, 560, s.options({ strokeLineDash: [10, 8] })));
+    s.text(x + 24, 308, `Zone ${index + 1}`, { size: 27 });
+    s.box(x + 30, 330, 340, 90, WHITE, "Kubernetes", ["nœud de contrôle et agent Wazuh"]);
+    s.box(x + 30, 455, 340, 90, YELLOW, "Serveur Wazuh", [role]);
+    s.box(x + 30, 580, 340, 90, YELLOW, "Indexeur Wazuh", ["données copiées"]);
+    if (index < 2) s.box(x + 30, 705, 340, 90, BLUE, "Streamlit", [`copie ${index + 1}`]);
+    else s.box(x + 30, 705, 340, 90, GREEN, "Variables et score", ["tâche relancée si échec"]);
+    s.arrow(680 + (index - 1) * 200, 203, x + 200, 262);
+    if (index < 2) for (const y of [375, 500, 625]) s.line(x + 374, y, x + 466, y);
+  });
+  s.note("Pour grandir : ajouter des nœuds de travail, des indexeurs, des tâches et des copies de Streamlit.");
+  s.save("disponibilite.svg", "Architecture proposée à haute disponibilité, sur trois zones");
+}
+
 drawPipeline();
 drawServer();
 drawWindow();
@@ -527,3 +549,4 @@ drawMisuse();
 drawSequence();
 drawDecision();
 drawRequirements();
+drawAvailability();

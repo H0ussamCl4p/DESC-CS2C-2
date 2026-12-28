@@ -1,6 +1,6 @@
 # Variables en Rust
 
-Responsable : P5. Tâche : T10.
+Tâches du cahier des charges : T10.
 
 Programme en ligne de commande utilisé par `ml-pipeline` et `detector`. Il calcule `features.csv` comme défini dans [FORMATS.md](../../contracts/FORMATS.md).
 

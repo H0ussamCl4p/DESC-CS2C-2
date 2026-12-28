@@ -95,7 +95,7 @@ def main(argv=None):
             problems.append(f"validation_b a moins de {MIN_CALIBRATION} fenêtres d'une classe")
     print(f"test : {len(hidden)} fenêtres (étiquettes masquées jusqu'au gel)")
     print(f"Fichiers écrits dans {args.output}")
-    print("labels_test.csv : P2 le garde. Ne pas l'envoyer avant le tag freeze-v1.")
+    print("labels_test.csv : fichier privé. Ne pas l'envoyer avant le tag freeze-v1.")
     for problem in problems:
         print(f"PROBLÈME : {problem}", file=sys.stderr)
     return 1 if problems else 0

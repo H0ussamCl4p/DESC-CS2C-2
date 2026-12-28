@@ -1,12 +1,12 @@
 # Réinstallation avec le README (T29)
 
-Installation locale réussie. Le 28 décembre 2026, P2 a installé Wazuh et le cluster sur son PC, et les 112 tests ont réussi.
+Installation locale réussie. Le 28 décembre 2026, Wazuh et le cluster ont été installés sur un autre PC, et les 112 tests ont réussi.
 
 ## Conditions
 
 | Élément | Valeur |
 |---|---|
-| Ordinateur | PC Windows de P2, différent du serveur AWS de l'équipe |
+| Ordinateur | PC Windows, différent du serveur AWS de l'équipe |
 | Mémoire de Docker | 7,6 Gio (minimum demandé : 5) |
 | Dossier | nouvelle copie du dépôt, faite avec `git clone` |
 | Déjà présents | Docker Desktop, Git et Python 3.13 |

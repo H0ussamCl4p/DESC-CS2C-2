@@ -28,9 +28,7 @@ crun est un bon choix pour lancer beaucoup de conteneurs courts. Ce n'est pas no
 
 ## Haute disponibilité
 
-Non réalisée. Tout tourne sur une seule machine, avec une reprise automatique des services.
-
-Une vraie haute disponibilité demanderait plusieurs machines : deux copies de Streamlit sur un cluster Kubernetes à plusieurs nœuds, et un cluster Wazuh. C'est une évolution possible, non testée.
+Aujourd'hui, une seule machine avec reprise automatique des services. L'architecture proposée à trois zones est dans la fiche [haute disponibilité et scalabilité](12-disponibilite.md).
 
 ## Révision du choix
 

@@ -1,6 +1,6 @@
 # Détecteur
 
-Responsable : P5 (envoi), P4 (score). Tâches : T22.
+Tâches du cahier des charges : T22.
 
 `src/send.py` applique les deux seuils aux scores du modèle et ajoute les prédictions au fichier lu par Wazuh. L'envoi se fait par lot, comme le sujet le permet. Il n'y a pas de calcul automatique chaque minute.
 
@@ -18,7 +18,7 @@ python services/detector/src/send.py scores.csv thresholds.json predictions.json
 | `thresholds.json` | `low` et `high` |
 | `predictions.jsonl` | sortie, format 4 de `contracts/FORMATS.md` |
 
-`score.py` écrit `scores.csv` et `train.py` écrit `thresholds.json`. Ces deux scripts de P4 sont dans `jobs/ml-pipeline/`.
+`score.py` écrit `scores.csv` et `train.py` écrit `thresholds.json`. Ces deux scripts sont dans `jobs/ml-pipeline/`.
 
 `baseline_hit` vaut `true` si une des règles 100101, 100103, 100104, 100105 ou 100107 s'est déclenchée pendant la fenêtre.
 

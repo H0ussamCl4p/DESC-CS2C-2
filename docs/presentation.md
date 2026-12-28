@@ -28,28 +28,26 @@ Sur les attaques connues du test :
 
 Le ML réduit surtout les fausses alertes. Il ne remplace pas les règles.
 
-## Qui a fait quoi
+## Travail réalisé
 
-| Membre | Travail |
+| Partie | Contenu |
 |---|---|
-| P1 | documentation de l'infrastructure et de l'installation |
-| P2 | scénarios, étiquettes, réinstallation sur un autre PC |
-| P3 | règles Wazuh, règle ML, tableau de bord |
-| P4 | extraction, entraînement du modèle, évaluation |
-| P5 | serveur, capture, variables en Rust, envoi des prédictions, Streamlit |
+| Infrastructure | serveur AWS, cluster Kubernetes, Wazuh, accès de l'équipe |
+| Données | scénarios, capture de deux heures, étiquettes |
+| Wazuh | règles R1 à R4, règle ML, tableau de bord |
+| Modèle | extraction, variables en Rust, entraînement, évaluation |
+| Présentation des résultats | Streamlit, vue 3D, retour des prédictions dans Wazuh |
 
 ## Ce que nous allons montrer
 
-La répartition est une proposition, à valider ensemble.
-
-| Ordre | À l'écran | Message | Qui |
-|---|---|---|---|
-| 1 | Une diapositive | Le compte volé et notre question | P1 |
-| 2 | Vue 3D | Le trajet d'une demande jusqu'à l'alerte | P1 |
-| 3 | Tableau de bord Wazuh | 3 777 appels capturés en deux heures, tous retrouvés dans Wazuh | P2, P3 |
-| 4 | Une attaque dans Wazuh | De l'alerte ML au journal d'origine | P3 |
-| 5 | Streamlit : Résumé, Modèle, Alertes | Le choix du modèle et les résultats | P4, P5 |
-| 6 | Une diapositive | Les limites et la conclusion | P5 |
+| Ordre | À l'écran | Message |
+|---|---|---|
+| 1 | Une diapositive | Le compte volé et notre question |
+| 2 | Vue 3D | Le trajet d'une demande jusqu'à l'alerte |
+| 3 | Tableau de bord Wazuh | 3 777 appels capturés en deux heures, tous retrouvés dans Wazuh |
+| 4 | Une attaque dans Wazuh | De l'alerte ML au journal d'origine |
+| 5 | Streamlit : Résumé, Modèle, Alertes | Le choix du modèle et les résultats |
+| 6 | Une diapositive | Les limites, la haute disponibilité et la conclusion |
 
 **L'exemple de l'étape 4** : `ops:backup-sa` à 13 h 24 UTC. Aucune règle ne l'a vu, le modèle lui donne 0,996. Dans Wazuh, choisir toute la journée du 28 décembre 2026, puis chercher dans `wazuh-alerts-*` :
 
@@ -68,7 +66,8 @@ data.user.username:"system:serviceaccount:ops:backup-sa"
 | Question | Réponse courte |
 |---|---|
 | Avez-vous réglé le modèle sur le test ? | Non. Tout a été gelé avant (`freeze-v1`), et le test a été évalué une seule fois. |
-| Pourquoi AWS et pas vos machines ? | Pour partager un seul Wazuh. P2 a aussi tout installé sur son PC. |
+| Pourquoi AWS et pas vos machines ? | Pour partager un seul Wazuh. L'installation complète a aussi réussi sur un autre PC. |
+| Et si le serveur tombe en panne ? | Aujourd'hui, la collecte s'arrête. Nous proposons une [architecture à trois zones](rapport/12-disponibilite.md), pas encore déployée. |
 | Le ML perd-il des attaques ? | Oui, 3 sur l'ensemble du test. L'alerte Wazuh d'origine reste consultable. |
 | Et contre une attaque nouvelle ? | Pas de gain : l'attaque lente est trouvée 4 fois sur 18 dans les deux cas. |
 | Une règle de plus aurait-elle suffi ? | Pour la plupart des attaques gagnées, oui. Elle n'aurait pas réduit les fausses alertes. |

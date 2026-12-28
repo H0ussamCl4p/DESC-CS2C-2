@@ -1,6 +1,6 @@
 # Générateur de trafic
 
-Responsable : P2. Tâches : T4, T9, T14.
+Tâches du cahier des charges : T4, T9, T14.
 
 Crée dix comptes, leurs droits et des faux Secrets dans notre cluster kind, puis joue les scénarios en temps réel. Tous les Secrets contiennent le mot « faux ».
 
@@ -61,7 +61,7 @@ Les attaques utilisent le vrai jeton d'un des dix comptes, pendant que son activ
 
 La même graine redonne exactement le même plan. Le journal contient aussi les étiquettes de la partie test : elles ne servent qu'après le gel.
 
-## Version locale, écrite par P2
+## Version locale
 
 `generate.py` joue les mêmes types de scénarios sur le cluster kind d'un ordinateur, sans serveur AWS. Ses comptes, Secrets et droits sont dans `t4-comptes.yaml`. Il faut `kubectl` et l'installation locale, `python infra/setup.py` :
 
@@ -85,7 +85,7 @@ Essai du 28 décembre 2026 : 2 minutes sur un cluster kind local, 65 appels sur 
 | Fichier | Rôle |
 |---|---|
 | `capture.py` | prépare le cluster, lance, récupère ou arrête |
-| `generate.py`, `t4-comptes.yaml` | version locale de P2 : scénarios, puis comptes et droits |
+| `generate.py`, `t4-comptes.yaml` | version locale : scénarios, puis comptes et droits |
 | `src/environment.py` | namespaces, comptes, droits, faux Secrets |
 | `src/schedule.py` | scénarios et plan de la capture |
 | `src/play.py` | joue le plan à l'heure prévue et écrit le journal |

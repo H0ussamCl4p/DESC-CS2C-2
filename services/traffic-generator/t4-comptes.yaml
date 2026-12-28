@@ -1,4 +1,4 @@
-# T4 : namespaces, comptes de service, faux Secrets et droits RBAC (P2)
+# T4 : namespaces, comptes de service, faux Secrets et droits RBAC
 # Tous les Secrets sont fictifs. À utiliser seulement sur le cluster kind local.
 ---
 apiVersion: v1
