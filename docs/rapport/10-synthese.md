@@ -1,6 +1,6 @@
 # Synthèse du projet
 
-**État : version complète du 28 décembre 2026, section 11 à relire par P3 et P4 (T27).** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). P4 et P5 ont calculé séparément les chiffres du test et obtiennent les mêmes (T24). Les numéros entre crochets renvoient aux [références](../references.md).
+**État : version complète du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). P4 et P5 ont calculé séparément les chiffres du test et obtiennent les mêmes (T24). Les numéros entre crochets renvoient aux [références](../references.md).
 
 ## 1. Question et réponse
 
@@ -175,6 +175,27 @@ Sur l'ensemble du test, A4 compris, les décisions diffèrent pour 43 fenêtres.
 | Fausse alerte retirée | 29 |
 | Fausse alerte ajoutée | 1 |
 
+**Les 29 fausses alertes retirées.** Dans chaque cas, le score est sous le seuil bas : le modèle juge l'activité normale.
+
+| Activité légitime | Règles déclenchées | Fenêtres |
+|---|---|---|
+| Rechargement d'une application, 10 lectures en 60 s, parfois à cheval sur deux fenêtres | R4 | 6 |
+| Déploiement | R2, parfois avec R1 ou R4 | 6 |
+| Sauvegarde | R1, parfois avec R2 | 6 |
+| Erreur de configuration, refus répétés | R3 | 6 |
+| Rotation des Secrets | R2 | 4 |
+| Lecture habituelle dans un autre namespace | R2 | 1 |
+
+Les règles regardent un seul signe à la fois. Le travail normal de ces comptes présente le même signe qu'une attaque.
+
+**Les 10 attaques gagnées.** Aucune règle ne s'était déclenchée. Dans 7 des 8 fenêtres A2, le compte demande la liste de ses droits, une demande qu'aucune règle ne surveille. Deux de ces fenêtres contiennent aussi un refus, mais R3 en attend deux. La huitième ne contient que des lectures ordinaires, comme les deux fenêtres A4 gagnées.
+
+**Les 3 attaques perdues.** Le modèle les juge normales, et sa décision efface l'alerte de Wazuh. Les deux fenêtres A4 viennent de `data:report-sa`, qui lit aussi un Secret d'un autre namespace dans son activité normale : l'attaque imite son habitude.
+
+**A4 : même total, fenêtres différentes.** Wazuh seul et Wazuh + ML trouvent chacun 4 fenêtres sur 18, mais le ML en gagne 2 et en perd 2.
+
+**Ce que cela implique.** Le ML ne doit pas supprimer l'alerte d'origine : elle reste consultable dans Wazuh, ce qui permet de retrouver ces 3 attaques.
+
 Quatre exemples du 28 décembre, en heure UTC :
 
 | Fenêtre | Scénario | Règles | Score | Wazuh seul | Wazuh + ML |
@@ -187,7 +208,7 @@ Quatre exemples du 28 décembre, en heure UTC :
 1. **Attaque gagnée.** Le compte demande seulement la liste de ses propres droits. Aucune règle ne surveille cette demande.
 2. **Attaque perdue.** Le compte de déploiement liste les Secrets de son namespace, puis en lit quatre. Cela ressemble à un déploiement normal, qui lit aussi plusieurs Secrets.
 3. **Fausse alerte retirée.** La sauvegarde liste et lit les Secrets d'un autre namespace. C'est son travail, mais les règles ne le savent pas.
-4. **Fausse alerte ajoutée.** L'application lit ses propres Secrets huit fois en huit secondes, depuis une adresse IP nouvelle.
+4. **Fausse alerte ajoutée.** L'application lit ses Secrets huit fois en huit secondes, depuis une adresse IP nouvelle.
 
 Ces explications décrivent les événements de chaque fenêtre. Nous n'avons pas mesuré le poids de chaque variable dans le score.
 

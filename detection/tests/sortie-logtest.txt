@@ -1,0 +1,265 @@
+Sortie de wazuh-logtest v4.14.12, le 28 décembre 2026, sur le serveur partagé.
+Règles : k8s_rules.xml et ml_rules.xml de ce dépôt, avec X = 2 et Y = 10.
+Seule la phase 3 de chaque événement est gardée : la règle finale, puis l'alerte si elle est créée.
+
+===== ml_alert.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100201'
+	level: '12'
+	description: 'ML : shop:cart-sa:2026-12-28T01:15:00Z score 0.910000 zone suspicious'
+	groups: '['k8s_ml']'
+	firedtimes: '1'
+	mail: 'True'
+**Alert to be generated.
+
+===== ml_no_alert.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100200'
+	level: '0'
+	description: 'Prediction ML recue'
+	groups: '['k8s_ml']'
+	firedtimes: '1'
+	mail: 'False'
+
+===== normal.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '1'
+	mail: 'False'
+
+===== r1.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100101'
+	level: '8'
+	description: 'R1 : list sur les Secrets par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_list']'
+	firedtimes: '1'
+	mail: 'True'
+**Alert to be generated.
+
+===== r1_refuse.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100107'
+	level: '8'
+	description: 'R1 : list refuse sur les Secrets par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_denied']'
+	firedtimes: '1'
+	mail: 'True'
+**Alert to be generated.
+
+===== r2.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100103'
+	level: '10'
+	description: 'R2 : Secret lu hors namespace par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read', 'k8s_secret_read_cross_ns']'
+	firedtimes: '1'
+	mail: 'True'
+**Alert to be generated.
+
+===== r3.json =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100106'
+	level: '1'
+	description: 'K8s : accès refusé (403) pour system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_denied']'
+	firedtimes: '1'
+	mail: 'False'
+
+===== r3_1refus.jsonl =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100106'
+	level: '1'
+	description: 'K8s : accès refusé (403) pour system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_denied']'
+	firedtimes: '1'
+	mail: 'False'
+
+===== r3_2refus.jsonl =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100106'
+	level: '1'
+	description: 'K8s : accès refusé (403) pour system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_denied']'
+	firedtimes: '1'
+	mail: 'False'
+-- événement 2
+**Phase 3: Completed filtering (rules).
+	id: '100104'
+	level: '10'
+	description: 'R3 : au moins 2 refus 403 en 60 s pour system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_denied']'
+	firedtimes: '1'
+	frequency: '2'
+	mail: 'True'
+**Alert to be generated.
+
+===== r4_10lectures.jsonl =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '1'
+	mail: 'False'
+-- événement 2
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '2'
+	mail: 'False'
+-- événement 3
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '3'
+	mail: 'False'
+-- événement 4
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '4'
+	mail: 'False'
+-- événement 5
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '5'
+	mail: 'False'
+-- événement 6
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '6'
+	mail: 'False'
+-- événement 7
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '7'
+	mail: 'False'
+-- événement 8
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '8'
+	mail: 'False'
+-- événement 9
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '9'
+	mail: 'False'
+-- événement 10
+**Phase 3: Completed filtering (rules).
+	id: '100105'
+	level: '10'
+	description: 'R4 : au moins 10 lectures de Secrets en 60 s pour system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '1'
+	frequency: '10'
+	mail: 'True'
+**Alert to be generated.
+
+===== r4_9lectures.jsonl =====
+-- événement 1
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '1'
+	mail: 'False'
+-- événement 2
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '2'
+	mail: 'False'
+-- événement 3
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '3'
+	mail: 'False'
+-- événement 4
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '4'
+	mail: 'False'
+-- événement 5
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '5'
+	mail: 'False'
+-- événement 6
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '6'
+	mail: 'False'
+-- événement 7
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '7'
+	mail: 'False'
+-- événement 8
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '8'
+	mail: 'False'
+-- événement 9
+**Phase 3: Completed filtering (rules).
+	id: '100102'
+	level: '1'
+	description: 'K8s : lecture d'un Secret par system:serviceaccount:shop:cart-sa'
+	groups: '['k8s_audit', 'k8s_secret_read']'
+	firedtimes: '9'
+	mail: 'False'
