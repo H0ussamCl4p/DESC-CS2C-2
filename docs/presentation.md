@@ -63,6 +63,8 @@ data.user.username:"system:serviceaccount:ops:backup-sa"
 
 ## Les questions probables
 
+Réponses détaillées sur l'architecture, les variables, l'entraînement, les règles, l'apport du ML et les limites : [questions du jury](rapport/13-questions-jury.md).
+
 | Question | Réponse courte |
 |---|---|
 | Avez-vous réglé le modèle sur le test ? | Non. Tout a été gelé avant (`freeze-v1`), et le test a été évalué une seule fois. |

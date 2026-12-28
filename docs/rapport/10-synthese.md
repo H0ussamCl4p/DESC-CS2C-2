@@ -103,7 +103,7 @@ Deux modèles ont été comparés sur les mêmes données. La **régression logi
 
 ## 8. Hyperparamètres et seuils
 
-Un hyperparamètre est un réglage choisi avant l'apprentissage. Le protocole prévoit une recherche aléatoire : essayer des combinaisons tirées au hasard, puis garder la meilleure. Le critère est la PR-AUC, qui résume la précision et le rappel pour tous les seuils possibles.
+Un hyperparamètre est un réglage choisi avant l'apprentissage. Nous utilisons une recherche aléatoire (`ParameterSampler`), avec 40 essais par modèle : tirer des combinaisons au hasard, puis garder la meilleure. La régression logistique est dans un pipeline avec `StandardScaler`, appris sur l'entraînement seulement. Le critère est la PR-AUC, qui résume la précision et le rappel pour tous les seuils possibles.
 
 | Modèle | Hyperparamètres retenus | PR-AUC, validation A |
 |---|---|---|
