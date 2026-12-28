@@ -183,6 +183,8 @@ Sur l'ensemble du test, A4 compris, les décisions diffèrent pour 43 fenêtres.
 | Fausse alerte retirée | 29 |
 | Fausse alerte ajoutée | 1 |
 
+Le ML améliore donc la décision dans 39 cas et la dégrade dans 4 cas. Trois exemples, avec les captures de Wazuh : [cas différents](14-cas-differents.md).
+
 **Les 29 fausses alertes retirées.** Dans chaque cas, le score est sous le seuil bas : le modèle juge l'activité normale.
 
 | Activité légitime | Règles déclenchées | Fenêtres |
