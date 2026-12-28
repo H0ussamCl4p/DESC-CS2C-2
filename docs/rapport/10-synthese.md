@@ -1,6 +1,6 @@
 # Synthèse du projet
 
-**État : brouillon du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). Les chiffres du test sont calculés par P5 et restent à confirmer par P4 (T24). La règle ML de Wazuh reste à faire et est marquée `À COMPLÉTER`. Les numéros entre crochets renvoient aux [références](../references.md).
+**État : brouillon du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). Les chiffres du test sont calculés par P5 et restent à confirmer par P4 (T24). Les numéros entre crochets renvoient aux [références](../references.md).
 
 ## 1. Question et réponse
 
@@ -32,10 +32,10 @@ Nous ne voyons pas le vol du jeton, seulement son utilisation. La difficulté es
 1. L'API écrit chaque demande dans un journal d'audit : qui, quoi, quand et avec quelle réponse. Le contenu des Secrets n'y figure pas.
 2. Wazuh lit ce fichier, archive les événements et applique ses règles.
 3. Un script Python extrait les événements, et un programme Rust calcule les variables.
-4. Le modèle donne un score. La prédiction retourne dans Wazuh, où une règle doit créer l'alerte.
+4. Le modèle donne un score. La prédiction retourne dans Wazuh, où la règle ML crée l'alerte.
 5. L'application Streamlit compare les deux configurations.
 
-Les 163 prédictions du test ont été envoyées à Wazuh et toutes retrouvées. Les résultats comparés sont calculés à partir de ces prédictions, pas des alertes de la règle ML. Règle ML et essai de ses deux cas : `[À COMPLÉTER : numéro de la règle ML, cas qui la déclenche et cas qui ne la déclenche pas, T23]`. Détails : [architecture](../architecture.md) et [collecte](08-collecte-des-journaux.md).
+Les 163 prédictions du test ont été envoyées à Wazuh et toutes retrouvées. Les résultats comparés sont calculés à partir de ces prédictions, pas des alertes de la règle ML. La règle ML porte le numéro 100201. Elle crée une alerte de niveau 12 quand la décision est `alert`, et n'en crée pas quand la décision est `no_alert`. Ces deux cas ont été testés. Sur le serveur, les 163 prédictions ont donné 54 alertes ML, pour les mêmes fenêtres que nos 54 décisions d'alerte. Les prédictions ont été envoyées deux fois, car la règle n'existait pas lors du premier envoi : elles sont en double dans les archives, mais pas dans les alertes. Détails : [architecture](../architecture.md) et [collecte](08-collecte-des-journaux.md).
 
 ## 5. Données et protocole
 
