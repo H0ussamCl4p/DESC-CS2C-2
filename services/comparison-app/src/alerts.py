@@ -8,10 +8,10 @@ from ui import decimal, facts, heading
 PAGE_SIZE = 8
 JOURNAL_SIZE = 20
 OUTCOMES = {
-    "gain": ("Attaque repérée grâce au ML", "Attaques gagnées", "Mieux"),
-    "avoided": ("Fausse alerte évitée par le ML", "Fausses alertes évitées", "Mieux"),
-    "loss": ("Attaque perdue avec le ML", "Attaques perdues", "Moins bien"),
-    "added": ("Fausse alerte ajoutée par le ML", "Fausses alertes ajoutées", "Moins bien"),
+    "gain": ("Attaque gagnée", "Attaques gagnées", "Mieux"),
+    "avoided": ("Fausse alerte évitée", "Fausses alertes évitées", "Mieux"),
+    "loss": ("Attaque perdue", "Attaques perdues", "Moins bien"),
+    "added": ("Fausse alerte ajoutée", "Fausses alertes ajoutées", "Moins bien"),
 }
 SAME = {
     (True, True): "Attaque repérée dans les deux cas",
@@ -38,7 +38,7 @@ RESOURCES = {
     "rolebindings": ("une", "attribution de rôle", "attributions de rôle"),
 }
 DIFFERENT = "Toutes les différences"
-ALL = "Toutes les minutes"
+ALL = "Toutes les fenêtres"
 
 
 def find_target(event):
@@ -98,14 +98,14 @@ def row(window, evidence, opened):
     rules = f"Alerte{' : ' + names if names else ''}" if window.rules else "Aucune alerte"
     decision = ("Alerte" if window.ml else "Aucune alerte") + (", à vérifier" if window.zone == "uncertain" else "")
     detail = facts([
-        ("Ce qui s'est passé", ("Attaque : " if window.attack else "Normal : ") + comparison.ACTIVITIES.get(window.scenario_id, window.scenario_id)),
+        ("Activité", ("Attaque : " if window.attack else "Normal : ") + comparison.ACTIVITIES.get(window.scenario_id, window.scenario_id)),
         ("Wazuh seul", rules),
-        ("Avis du modèle", f"{ZONES[window.zone]}, note {decimal(window.score)}"),
+        ("Modèle", f"{ZONES[window.zone]}, score {decimal(window.score)}"),
         ("Wazuh + ML", decision),
     ])
     if proof:
         detail += f'<h3>Journal du compte</h3>{journal(proof["events"])}'
-    detail += f'<h3>Retrouver dans Wazuh</h3><code>data.window_id:"{escape(window.window_id)}"</code>'
+    detail += f'<h3>Recherche dans Wazuh</h3><code>data.window_id:"{escape(window.window_id)}"</code>'
     return f"""<details{' open' if opened else ''}><summary><span class="what"><b>{title}</b><small>{escape(namespace)}/{escape(account)}, {escape(start[11:16])} UTC</small></span>{badge}</summary>
 <div class="detail">{detail}</div></details>"""
 
@@ -113,7 +113,7 @@ def row(window, evidence, opened):
 def show(windows, evidence):
     effects = [comparison.outcome(*values) for values in zip(windows["attack"], windows["rules"], windows["ml"])]
     windows = windows.assign(effect=effects)
-    heading("Où le ML <span class='keep'>change-t-il</span> la décision ?", "Chaque ligne est une minute d'activité d'un compte. Touchez une ligne pour voir la preuve.")
+    heading("Alertes", "Fenêtres où Wazuh seul et Wazuh + ML décident autrement.")
     st.html('<dl class="tiles">' + "".join(
         f'<div class="{effect}"><dt>{name}</dt><dd>{effects.count(effect)}</dd></div>' for effect, (title, name, badge) in OUTCOMES.items()
     ) + "</dl>")
@@ -122,7 +122,7 @@ def show(windows, evidence):
     with st.container(key="filters", horizontal=True, gap="small"):
         choice = st.selectbox("Afficher", list(choices), key="show_outcome")
         activity = st.selectbox("Type d'activité", ["Tous", *comparison.ACTIVITIES.values()], key="show_activity")
-        zone = st.selectbox("Avis du modèle", ["Tous", *ZONES.values()], key="show_zone")
+        zone = st.selectbox("Zone du modèle", ["Tous", *ZONES.values()], key="show_zone")
     if choice == DIFFERENT:
         windows = windows[windows["effect"] != "same"]
     elif choice != ALL:
@@ -138,7 +138,7 @@ def show(windows, evidence):
         st.session_state.alert_limit = PAGE_SIZE
     limit = st.session_state.alert_limit
     if windows.empty:
-        st.html('<p class="note">Aucune minute ne correspond à ces choix.</p>')
+        st.html('<p class="note">Aucune fenêtre.</p>')
         return
     shown = list(windows.head(limit).itertuples())
     st.html(f'<p class="note">{len(shown)} sur {len(windows)}</p><div class="fold">{"".join(row(window, evidence, i == 0) for i, window in enumerate(shown))}</div>')

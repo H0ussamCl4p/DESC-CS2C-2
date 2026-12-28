@@ -1,8 +1,6 @@
 # Capture des données
 
-**Question.** Comment produire des données qui permettent une comparaison juste entre Wazuh seul et Wazuh + ML ?
-
-**Réponse.** Un programme joue neuf scénarios en temps réel, note chaque appel, puis un contrôle compare ce journal avec ce que Wazuh a reçu.
+Un programme joue neuf scénarios en temps réel, note chaque appel, puis un contrôle compare ce journal avec ce que Wazuh a reçu.
 
 ## Protocole
 
@@ -30,12 +28,12 @@ Le détail des scénarios est dans le [README du générateur](../../services/tr
 
 La capture dure deux heures au lieu des six prévues, à cause du retard. Le nombre d'attaques par heure a été fixé pour garder assez de fenêtres dans la validation B.
 
-## Ce que le contrôle vérifie
+## Contrôle
 
 - **Rien ne manque.** Chaque appel envoyé est cherché dans Wazuh avec son `audit_id`. Une collecte ne doit pas être supposée complète [26].
 - **Rien n'est perdu à la source.** Kubernetes compte les événements d'audit perdus dans `apiserver_audit_error_total` [25]. Ce compteur n'apparaît qu'à la première perte. Il était absent avant la capture et absent après : aucune perte signalée. Le journal utilise le mode par défaut, `blocking`.
 - **Pas de trou.** Chaque minute doit contenir au moins un appel.
-- **Assez de fenêtres pour calibrer.** Il en faut au moins 19 de chaque classe dans la validation B, voir [le calcul](../references.md#pourquoi-au-moins-19-fenêtres-par-classe).
+- **Assez de fenêtres pour calibrer.** Il en faut au moins 19 de chaque classe dans la validation B, voir [le calcul](../references.md#minimum-de-19-fenêtres-par-classe).
 - **Le test reste caché.** Seul son nombre de fenêtres est affiché. Ses étiquettes ne servent qu'après le gel.
 
 ## Répétition de 5 minutes
@@ -73,14 +71,14 @@ Faite le 28 décembre 2026, de 11 h 39 à 13 h 39 UTC. La partie test commence �
 | Entraînement | 288 | 106 | 394 |
 | Validation A | 77 | 32 | 109 |
 | Validation B | 88 | 30 | 118 |
-| Test | cachées jusqu'au gel | cachées jusqu'au gel | 163 |
+| Test | 100 | 63 | 163 |
 
-Au total, 784 fenêtres. La validation B dépasse le minimum de 19 fenêtres de chaque classe.
+Au total, 784 fenêtres. Les étiquettes du test sont restées cachées jusqu'au gel. La validation B dépasse le minimum de 19 fenêtres de chaque classe.
 
 ## Limites
 
 - Les attaques sont simulées et beaucoup plus fréquentes que dans la réalité. La précision mesurée ne vaut pas pour un vrai cluster, et une des trois règles de [18] n'est pas respectée.
 - Une évaluation sur de l'activité simulée reste une évaluation de laboratoire [17], [20].
-- Des minutes voisines se ressemblent. La garantie de 5 % est donc un objectif à vérifier sur le test, pas une promesse [21].
+- Des minutes voisines se ressemblent. Les 5 % sont donc un objectif, vérifié sur le test [21].
 - Aucun de nos comptes n'a le droit `watch`, qui révèle aussi les Secrets [24]. Cet accès n'est pas testé.
 - Nous avons créé à la fois les attaques et les règles. Les scénarios ont été fixés avant l'entraînement et ne changent plus.

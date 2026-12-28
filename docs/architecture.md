@@ -5,46 +5,51 @@
 Toute la chaîne a fonctionné : les 163 prédictions du test ont été envoyées à Wazuh, et la règle ML 100201 a créé 54 alertes.
 
 1. Les scénarios envoient des demandes à l'API Kubernetes avec de vrais comptes de service.
-2. L'API écrit chaque demande dans un journal d'audit, que Wazuh lit. Voir [la collecte](rapport/08-collecte-des-journaux.md).
-3. Wazuh applique ses règles, puis garde tous les événements et les alertes.
+2. L'API écrit chaque demande dans un journal d'audit, lu par Wazuh. Voir [la collecte](rapport/08-collecte-des-journaux.md).
+3. Wazuh applique ses règles et garde les événements et les alertes.
 4. L'extraction lit Wazuh et les droits RBAC à travers la passerelle HTTPS.
 5. Le programme Rust calcule une ligne de variables par compte et par minute.
-6. Le modèle donnera un score et une décision. La prédiction retournera dans Wazuh, où une règle créera l'alerte.
+6. Le modèle donne un score et une décision. La prédiction retourne dans Wazuh, où la règle ML crée l'alerte.
 7. Streamlit compare les deux configurations et montre l'activité en 3D.
 
-## Échanges entre les composants
+## Usages et attaques
 
-Architecture conteneurisée, orientée services. Les services partagent Wazuh comme stockage des événements.
+![Cas d'usage d'une application et cas d'abus d'un attaquant avec un jeton volé](schemas/cas-abus.svg)
 
-```mermaid
-flowchart LR
-    traffic[traffic-generator] -->|appels API| kind[Cluster kind]
-    kind -->|journaux d'audit| wazuh[Wazuh]
-    wazuh -->|archives et alertes| detector[detector]
-    detector -->|predictions.jsonl| wazuh
-    wazuh -->|archives et alertes| ml[ml-pipeline]
-    traffic -->|execution_log.jsonl| ml
-    kind -->|droits RBAC| ml
-    kind -->|droits RBAC| detector
-    ml -->|modèle et seuils| detector
-    ml -->|résultats| app[comparison-app]
-    wazuh -->|alertes| app
-```
+Cas d'usage UML, avec les cas d'abus en rouge.
+
+## Séquence d'une attaque
+
+![Une demande de l'attaquant, son passage dans Wazuh, le score du modèle et l'alerte](schemas/sequence.svg)
+
+Séquence UML d'une attaque du test, vue par le modèle et par aucune règle.
+
+## Décision finale
+
+![Score au-dessus de 0,46 : alerte. En dessous de 0,17 : pas d'alerte. Entre les deux : la règle Wazuh décide](schemas/decision.svg)
+
+Activité UML.
+
+## Exigences
+
+![Chaque groupe d'exigences, sa réalisation et sa vérification](schemas/exigences.svg)
+
+Exigences SysML. Les codes E1 à E16 viennent du cahier des charges.
 
 ## Où tourne chaque composant
 
-![Un serveur partagé et un lien HTTPS pour l'équipe](schemas/serveur.svg)
+![Serveur partagé et accès HTTPS](schemas/serveur.svg)
 
-Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accèdent par un lien HTTPS et gardent sur leur ordinateur l'extraction, l'entraînement et Streamlit. Pendant la capture, les scénarios tournent sur le serveur : un ordinateur éteint ne l'interrompt pas. Wazuh lit les prédictions dans un fichier du serveur. L'envoi de ce fichier depuis un ordinateur reste à écrire. Installation et accès : [infra/README.md](../infra/README.md).
+Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accèdent par un lien HTTPS et gardent sur leur ordinateur l'extraction, l'entraînement et Streamlit. Pendant la capture, les scénarios tournent sur le serveur : un ordinateur éteint ne l'interrompt pas. Wazuh lit les prédictions dans un fichier du serveur, envoyé par `publish.py`. Installation et accès : [infra/README.md](../infra/README.md).
 
-| Composant | Type | Exécution |
-|---|---|---|
-| Wazuh | service | continue |
-| Cluster kind | infrastructure | continue |
-| `traffic-generator` | service | pendant la capture et la démonstration |
-| `detector` | service | lancé par lot, après le gel |
-| `comparison-app` | service | continue |
-| `ml-pipeline` | tâche | s'exécute puis s'arrête |
-| `features-rs` | programme partagé | appelé par `ml-pipeline` et `detector` |
+| Composant | Type | Reçoit | Produit |
+|---|---|---|---|
+| `traffic-generator` | service, pendant la capture | plan des scénarios | appels à l'API, `execution_log.jsonl` |
+| Cluster kind | infrastructure | appels | journal d'audit, droits RBAC |
+| Wazuh | service | journal d'audit, `predictions.jsonl` | archives et alertes |
+| `ml-pipeline` | tâche | archives, alertes, droits RBAC | modèle, seuils et scores |
+| `detector` | tâche, lancée par lot | scores et seuils | `predictions.jsonl` |
+| `comparison-app` | service | prédictions, étiquettes, alertes | tableau de bord |
+| `features-rs` | programme partagé | événements, droits RBAC | `features.csv` |
 
 `features-rs` n'est pas un service séparé : le même programme est copié dans les deux images, donc les calculs sont identiques à l'entraînement et à la détection.

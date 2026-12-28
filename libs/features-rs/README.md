@@ -42,7 +42,7 @@ La construction de l'image lance aussi le test sur l'exemple vérifié à la mai
 
 `new_ip`, `new_user_agent` et `rbac_first_use` dépendent du passé. `detector` doit donc fournir tous les événements depuis le début de la capture, puis lire seulement les lignes de la dernière minute terminée.
 
-## Pourquoi un seul programme
+## Programme unique
 
 Breck et al. recommandent que les variables aient les mêmes valeurs à l'entraînement et en service, car deux codes différents finissent souvent par diverger ([référence 2](../../docs/references.md)). Ici, le même programme sert aux deux.
 

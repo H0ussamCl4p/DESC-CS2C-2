@@ -11,9 +11,9 @@
 | Mémoire du moteur, 5 conteneurs | 122 Mio | 127 Mio | **16 Mio** |
 | Mémoire de l'application | 47 Mio | 47 Mio | 47 Mio |
 
-## Pourquoi pas le plus rapide
+## Kiri et crun non retenus
 
-Kiri gagne nettement sur la vitesse et la mémoire du moteur. Mais nos services démarrent une fois, puis restent allumés : nous gagnerions environ 100 Mio et presque aucun temps. Pour un outil de sécurité, un moteur de deux mois est un risque plus grand que ce gain.
+Kiri est plus rapide et plus léger. Mais nos services démarrent une fois, puis restent allumés : nous gagnerions environ 100 Mio et presque aucun temps. Pour un outil de sécurité, un moteur de deux mois est un risque plus grand que ce gain.
 
 crun est un bon choix pour lancer beaucoup de conteneurs courts. Ce n'est pas notre cas.
 
@@ -28,11 +28,11 @@ crun est un bon choix pour lancer beaucoup de conteneurs courts. Ce n'est pas no
 
 ## Haute disponibilité
 
-**Nous n'avons pas de haute disponibilité, et nous ne le prétendons pas.** Tout tourne sur un seul ordinateur : s'il s'arrête, tout s'arrête. Nous avons une reprise automatique.
+Non réalisée. Tout tourne sur une seule machine, avec une reprise automatique des services.
 
 Une vraie haute disponibilité demanderait plusieurs machines : deux copies de Streamlit sur un cluster Kubernetes à plusieurs nœuds, et un cluster Wazuh. C'est une évolution possible, non testée.
 
-## Quand revoir ce choix
+## Révision du choix
 
 - Si Kiri atteint une version stable et suivie dans la durée.
 - Si nous lançons un conteneur par événement : le temps de lancement deviendrait important.

@@ -1,23 +1,14 @@
 import streamlit as st
 
 import comparison
-from ui import NONE, explained, number, percent, table
+from ui import NONE, decimal, explained, heading, number, percent, period, table
 
-VIEWS = {
-    "Attaques connues": (
-        comparison.known,
-        "Trois types d'attaques que le modèle a déjà rencontrés à l'entraînement, mêlés à une activité normale.",
-    ),
-    "Attaque nouvelle": (
-        lambda windows: windows[windows["scenario_id"] == "A4"],
-        "Un type d'attaque absent de l'entraînement : un vol lent, un Secret à la fois. Cette vue ne contient aucune activité normale.",
-    ),
-    "Tout": (
-        lambda windows: windows,
-        "Les attaques connues, l'attaque nouvelle et l'activité normale réunies.",
-    ),
-}
 KNOWN = "Attaques connues"
+VIEWS = {
+    KNOWN: (comparison.known, "Trois types d'attaques vus à l'entraînement, et l'activité normale."),
+    "Attaque nouvelle": (lambda windows: windows[windows["scenario_id"] == "A4"], "Vol lent, absent de l'entraînement. Aucune activité normale."),
+    "Tout": (lambda windows: windows, "Toutes les fenêtres du test."),
+}
 
 
 def card(title, note, rules, ml):
@@ -27,23 +18,27 @@ def card(title, note, rules, ml):
 <div><dt>Wazuh + ML</dt><dd class="{size}">{number(ml)}</dd></div></dl></section>"""
 
 
+def score(measure):
+    precision, recall = measure["precision"], measure["recall"]
+    return NONE if not precision or not recall else decimal(2 * precision * recall / (precision + recall))
+
+
 def show(windows):
-    heading = st.empty()
+    heading("Comparaison", f"Test du {period(windows)}")
     with st.container(gap="small", key="choice"):
-        view = st.segmented_control("Attaques comptées", list(VIEWS), default=KNOWN, required=True, key="view", label_visibility="collapsed")
+        view = st.segmented_control("Fenêtres comptées", list(VIEWS), default=KNOWN, required=True, key="view", label_visibility="collapsed")
         select, note = VIEWS[view]
         st.html(f'<p class="note">{note}</p>')
 
     result = comparison.compare(select(windows))
     rules, ml = result["rules"], result["ml"]
     total, attacks = result["windows"], result["attacks"]
-    heading.html('<h1 class="title">Le ML aide-t-il à repérer un compte piraté ?</h1>'
-                 f'<p class="lead">Un compte volé lit des mots de passe dans Kubernetes. Nous comparons les alertes de Wazuh avec et sans apprentissage automatique (ML). <b>{comparison.summary(result)}</b></p>')
-    st.html('<div class="cards">' + card("Attaques détectées", f"sur {attacks} minutes d'attaque", rules["detected"], ml["detected"])
-            + card("Attaques manquées", "aucune alerte envoyée", rules["missed"], ml["missed"])
-            + card("Fausses alertes", f"sur {total - attacks} minutes normales" if total > attacks else "aucune minute normale ici", rules["false_alerts"], ml["false_alerts"]) + "</div>")
-    st.html('<div class="panel">' + table([f"{total} minutes testées", "Wazuh seul", "Wazuh + ML"], [
-        (explained("Alertes justifiées", "Part des alertes qui signalent une vraie attaque (précision)"), percent(rules["precision"]), percent(ml["precision"])),
-        (explained("Attaques repérées", "Part des minutes d'attaque détectées (rappel)"), percent(rules["recall"]), percent(ml["recall"])),
-        (explained("Cas à vérifier", "Le modèle hésite, une personne doit regarder"), NONE, result["review"]),
-    ]) + "</div>")
+    st.html('<div class="cards">' + card("Attaques détectées", f"sur {attacks}", rules["detected"], ml["detected"])
+            + card("Attaques manquées", f"sur {attacks}", rules["missed"], ml["missed"])
+            + card("Fausses alertes", f"sur {total - attacks} fenêtres normales", rules["false_alerts"], ml["false_alerts"]) + "</div>")
+    st.html('<section class="panel"><h2>Mesures</h2>' + table([f"{total} fenêtres", "Wazuh seul", "Wazuh + ML"], [
+        (explained("Précision", "Alertes justes / alertes"), percent(rules["precision"]), percent(ml["precision"])),
+        (explained("Rappel", "Attaques détectées / attaques"), percent(rules["recall"]), percent(ml["recall"])),
+        (explained("Score F1", "Précision et rappel réunis"), score(rules), score(ml)),
+        (explained("Cas à vérifier", "Score entre les deux seuils"), NONE, result["review"]),
+    ]) + "</section>")

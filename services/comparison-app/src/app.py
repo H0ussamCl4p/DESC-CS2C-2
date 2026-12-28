@@ -20,7 +20,7 @@ ui.style()
 
 compare_page = st.Page(lambda: compare.show(windows), title="Comparaison", url_path="comparaison")
 pages = [
-    (st.Page(lambda: home.show(compare_page), title="Accueil", url_path="accueil", default=True), "home"),
+    (st.Page(lambda: home.show(windows), title="Résumé", url_path="resume", default=True), "home"),
     (st.Page(twin.show, title="Vue 3D", url_path="vue-3d"), "twin"),
     (compare_page, "compare"),
     (st.Page(lambda: alerts.show(windows, evidence), title="Alertes", url_path="alertes"), "alerts"),

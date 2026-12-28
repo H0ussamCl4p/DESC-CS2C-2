@@ -11,22 +11,22 @@ Sources lues le 27 décembre 2026. Ce tableau compare des fonctions documentées
 | [Chamkar et al., 2025](https://www.mdpi.com/2624-800X/5/2/34) | Rien sur Kubernetes : alertes de postes et de réseau | Wazuh avec Random Forest et DBSCAN | Travail le plus proche pour Wazuh + ML : 97,2 % d'exactitude annoncée, avec un découpage 80/20 |
 | [JANUS, 2026](https://arxiv.org/abs/2611.36899) | Détection d'intrusion dans Kubernetes, guidée par les droits RBAC | Modèle de recherche | Pas d'intégration dans Wazuh étudiée ici. Voir la référence 1 de nos références |
 
-## Ce que nous ne pouvons pas dire
+## Limites de la comparaison
 
-- Que nous sommes les premiers à utiliser le ML sur ces journaux : GuardDuty le fait déjà.
-- Que nous sommes les premiers à ajouter du ML à Wazuh : Chamkar et al. l'ont fait.
-- Que nous sommes meilleurs que ces solutions : nous ne les avons pas mesurées.
+- GuardDuty utilise déjà le ML sur ces journaux.
+- Chamkar et al. ont déjà ajouté du ML à Wazuh.
+- Nous n'avons pas mesuré ces solutions.
 
-## Ce qui distingue notre projet
+## Apport du projet
 
-Aucun point n'est nouveau seul. C'est leur réunion, dans un projet libre et reproductible, qui fait notre apport. Nous n'avons pas trouvé d'équivalent, mais notre recherche était courte.
+Notre recherche, courte, n'a pas trouvé de projet qui réunit ces points :
 
-1. **Une question mesurée.** Wazuh seul et Wazuh + ML sont jugés sur les mêmes minutes, avec les mêmes étiquettes. Les résultats sans gain sont publiés aussi : le ML n'aide pas contre l'attaque lente.
-2. **Un modèle qui peut hésiter.** Deux seuils calibrés : si le modèle n'est pas sûr, la règle Wazuh décide et le cas est à vérifier.
-3. **Une attaque nouvelle.** Le vol lent est absent de l'entraînement et présenté à part.
-4. **Les droits RBAC.** Leur effet est mesuré sur la validation, avec et sans ces variables.
-5. **Un ordre du temps respecté.** Le modèle est testé sur des données plus récentes que celles de l'entraînement.
-6. **Une page lisible par tous.** Un assistant local explique les résultats sans inventer de réponse.
+1. **Mesure.** Wazuh seul et Wazuh + ML sur les mêmes minutes et les mêmes étiquettes, résultats sans gain compris.
+2. **Deux seuils calibrés.** Si le modèle hésite, la règle Wazuh décide et le cas est à vérifier.
+3. **Attaque nouvelle.** Le vol lent est absent de l'entraînement et présenté à part.
+4. **Droits RBAC.** Effet mesuré sur la validation, avec et sans ces variables.
+5. **Ordre du temps.** Le test est plus récent que l'entraînement.
+6. **Assistant local.** Il explique les résultats avec des réponses écrites par l'équipe.
 
 Les points 1 à 5 ont été appliqués pendant la capture et le test du 28 décembre 2026. Voir la [synthèse](rapport/10-synthese.md).
 

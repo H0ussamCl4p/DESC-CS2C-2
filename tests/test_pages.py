@@ -30,7 +30,7 @@ class PagesTest(unittest.TestCase):
     def test_home_opens(self):
         app = AppTest.from_file(str(SRC / "app.py")).run(timeout=30)
         self.assertFalse(app.exception)
-        self.assertIn("Comment ça marche", text(app))
+        self.assertIn("Alertes par minute", text(app))
 
     def test_comparison_opens(self):
         app = run("compare.show(windows)")
@@ -46,7 +46,7 @@ class PagesTest(unittest.TestCase):
         app.selectbox(key="show_outcome").select("Attaques perdues").run(timeout=30)
         self.assertIn("2 sur 2", text(app))
         app.selectbox(key="show_zone").select("Suspect").run(timeout=30)
-        self.assertIn("Aucune minute", text(app))
+        self.assertIn("Aucune fenêtre", text(app))
 
     def test_alerts_open_without_evidence(self):
         app = run("alerts.show(windows, {})")
@@ -61,7 +61,7 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(app.number_input(key="high_box").value, 0.5)
         self.assertNotIn("<dd>34</dd>", text(app))
         app.slider(key="low_slider").set_value(0.8).run(timeout=30)
-        self.assertIn("limite unique", text(app))
+        self.assertIn("seuil unique", text(app))
         app.button(key="reset_limits").click().run(timeout=30)
         self.assertIn("<dd>34</dd>", text(app))
         self.assertEqual(app.slider(key="low_slider").value, 0.22)

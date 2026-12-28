@@ -1,8 +1,8 @@
 # Mesure de performance : C++, Rust et Python
 
-## Question
+## Objectif
 
-Le détecteur a une minute pour traiter chaque fenêtre. À chaque fois, il recalcule les variables sur tous les événements depuis le début de la capture. Quel langage convient à ce calcul ?
+Le détecteur a une minute pour traiter chaque fenêtre. À chaque fois, il recalcule les variables sur tous les événements depuis le début de la capture.
 
 ## Protocole
 
@@ -38,19 +38,19 @@ Machine : Intel Core i5-1135G7, Docker 29.6.1 sous WSL2. Mesure du 27 décembre 
 
 La méthode ne mesure pas moins de 16 Mio, d'où « 16 au plus ». Les 270 mesures sont dans [runs.csv](runs.csv).
 
-## Ce que montrent les mesures
+## Analyse
 
 - C++ est le plus rapide. Rust prend 1,2 à 1,3 fois plus de temps que C++.
 - Python prend 6 à 7 fois plus de temps que Rust.
 - **Les trois versions tiennent largement le délai d'une minute.** La vitesse seule ne justifie donc ni Rust ni C++ à notre échelle.
 
-## Pourquoi Rust
+## Choix de Rust
 
 1. **Sûreté.** Le programme lit des champs que l'attaquant choisit, comme le `user-agent` ou le nom d'un Secret. En C++, une erreur de mémoire dans cette lecture peut devenir une faille dans l'outil de détection. Rust empêche la plupart de ces erreurs, sauf dans le code marqué `unsafe`.
 2. **Performance.** Rust reste proche de C++, avec bien moins de mémoire que Python sur une machine qui héberge déjà Wazuh et kind.
 3. **Tendance.** Google mesure bien moins de failles mémoire dans le code Rust d'Android que dans son code C et C++ [7]. La CISA et la NSA encouragent l'adoption de langages à mémoire sûre [8].
 
-Python est aussi un langage à mémoire sûre et tient le délai. C'est pourquoi il reste notre solution de secours. L'essentiel est d'utiliser le même programme à l'entraînement et à la détection [2].
+Python est aussi un langage à mémoire sûre et tient le délai. Il reste notre solution de secours. Le même programme doit servir à l'entraînement et à la détection [2].
 
 ## Limites
 

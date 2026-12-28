@@ -3,63 +3,57 @@ from html import escape
 import streamlit as st
 
 import comparison
-from ui import decimal, explained, heading, percent, table
+from ui import decimal, explained, facts, heading, percent, table
 
 PARTS = [
-    ("train", "Apprendre", "Le modèle étudie des exemples."),
-    ("validation_a", "Choisir", "Nous gardons le meilleur modèle."),
-    ("validation_b", "Régler", "Nous fixons les deux limites d'alerte."),
-    ("test", "Tester", "Une seule fois, sur les données les plus récentes."),
+    ("train", "Entraînement", "Apprentissage"),
+    ("validation_a", "Validation A", "Choix du modèle"),
+    ("validation_b", "Validation B", "Réglage des seuils"),
+    ("test", "Test", "Une seule fois"),
 ]
 
 
-def section(title, note, content):
-    st.html(f'<section class="panel"><h2>{title}</h2><p>{note}</p>{content}</section>')
+def section(title, content, note=""):
+    st.html(f'<section class="panel"><h2>{title}</h2>{f"<p>{note}</p>" if note else ""}{content}</section>')
 
 
 def show(windows, thresholds, model):
-    heading("Peut-on faire confiance au modèle ?", "Ses résultats par type d'attaque, ses erreurs, et la façon dont il a été choisi.")
+    chosen = f"{escape(model['chosen'])}. " if model else ""
+    heading("Modèle", f"{chosen}Seuils {decimal(thresholds['low'])} et {decimal(thresholds['high'])}.")
     rows = [(explained(name, note), f"{rules} / {total}", f"{ml} / {total}") for name, note, total, rules, ml in comparison.by_scenario(windows)]
-    section("Quelles attaques repère-t-il ?", "Minutes d'attaque repérées. Le modèle n'a jamais vu la dernière attaque pendant son entraînement.", table(["Type d'attaque", "Wazuh seul", "Wazuh + ML"], rows))
+    section("Détection par type d'attaque", table(["Type d'attaque", "Wazuh seul", "Wazuh + ML"], rows))
 
     errors = comparison.model_errors(comparison.known(windows))
     target = f"{percent(thresholds['target_error'], 0)} au plus"
-    section("Se trompe-t-il plus que prévu ?", "Objectif fixé avant le test, comparé au résultat sur les attaques connues.", table(["Erreur", "Objectif", "Mesuré"], [
+    section("Taux d'erreur", table(["Attaques connues", "Objectif", "Mesuré"], [
         ("Activité normale jugée suspecte", target, percent(errors["benign_as_suspicious"])),
         ("Attaque jugée normale", target, percent(errors["attack_as_benign"])),
     ], emphasis=False))
 
     if model is None:
-        st.html('<p class="note">Le fichier model.json est absent : le choix du modèle ne peut pas être affiché.</p>')
+        st.html('<p class="note">model.json est absent.</p>')
         return
     parts = "".join(f"<li><b>{percent(model['split'][key], 0)}</b><h3>{name}</h3><p>{note}</p></li>" for key, name, note in PARTS)
-    st.html(f'<h2 class="section">Quatre étapes, dans l\'ordre du temps</h2><ol class="steps parts">{parts}</ol>')
+    st.html(f'<h2 class="section">Découpage chronologique</h2><ol class="steps">{parts}</ol>')
 
     names = [item["name"] for item in model["models"]]
     lines = "".join(
         f'<tr><th scope="row">{label}</th>' + "".join(f'<td{" class=ml" if item["name"] == model["chosen"] else ""}>{escape(str(value(item)))}</td>' for item in model["models"]) + "</tr>"
         for label, value in (
-            (explained("Qualité du tri", "De 0 à 1, plus haut est mieux (PR-AUC)"), lambda item: decimal(item["pr_auc"])),
-            (explained("Essais", "Réglages tirés au hasard"), lambda item: item["trials"]),
-            (explained("Réglage gardé", "Le meilleur des essais"), lambda item: item["settings"]),
+            (explained("PR-AUC", "De 0 à 1, plus haut est mieux"), lambda item: decimal(item["pr_auc"])),
+            (explained("Essais", "Recherche aléatoire"), lambda item: item["trials"]),
         )
     )
-    head = "".join(f'<th scope="col">{escape(name)}</th>' for name in ["Étape Choisir", *names])
-    section("Quel modèle a été gardé ?", f"{escape(model['chosen'])}, choisi sur la qualité du tri entre attaques et activité normale.", f"<table><thead><tr>{head}</tr></thead><tbody>{lines}</tbody></table>")
+    head = "".join(f'<th scope="col">{escape(name)}</th>' for name in ["Validation A", *names])
+    section("Modèles comparés", f"<table><thead><tr>{head}</tr></thead><tbody>{lines}</tbody></table>"
+            + "<h3>Réglages retenus</h3>" + facts([(escape(item["name"]), escape(item["settings"])) for item in model["models"]]))
 
-    without, with_rights = model["rbac"]["without"], model["rbac"]["with"]
-    difference = round(with_rights - without, 2)
-    verdict = "ne change pas le résultat" if difference == 0 else f"{'améliore' if difference > 0 else 'baisse'} la qualité du tri de {decimal(abs(difference))}"
-    section("Connaître les droits du compte <span class='keep'>aide-t-il ?</span>", f"Donner au modèle les droits de chaque compte (RBAC) {verdict}.", table(["Qualité du tri", "Sans les droits", "Avec les droits"], [
-        (escape(model["chosen"]), decimal(without), decimal(with_rights)),
+    section("Droits du compte (RBAC)", table(["PR-AUC, validation A", "Sans les droits", "Avec les droits"], [
+        (escape(model["chosen"]), decimal(model["rbac"]["without"]), decimal(model["rbac"]["with"])),
     ]))
 
     size = model["calibration"]
-    enough = min(size["normal"], size["attack"]) >= size["minimum"]
-    verdict_size = "c'est suffisant" if enough else "ce n'est pas suffisant"
-    limits = [
-        f"Les limites d'alerte sont réglées sur {size['normal']} minutes normales et {size['attack']} minutes d'attaque. Il en faut au moins {size['minimum']} de chaque : {verdict_size}.",
-        "Les attaques sont simulées par notre équipe. Les conclusions ne valent que pour elles.",
-        "L'objectif d'erreur ne couvre pas l'attaque nouvelle, absente du réglage.",
-    ]
-    section("Quelles sont les limites ?", "À garder en tête en lisant ces résultats.", "<ul>" + "".join(f"<li>{text}</li>" for text in limits) + "</ul>")
+    section("Calibration des seuils", table(["Validation B", "Minimum", "Obtenu"], [
+        ("Fenêtres normales", size["minimum"], size["normal"]),
+        ("Fenêtres d'attaque", size["minimum"], size["attack"]),
+    ], emphasis=False))

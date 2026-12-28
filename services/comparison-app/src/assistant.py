@@ -28,9 +28,9 @@ TOPICS = {
     "kubernetes": ("Qu'est-ce que Kubernetes ?", ["k8s", "cluster", "definition kubernetes"]),
     "wazuh": ("Qu'est-ce que Wazuh ?", ["wazuh seul", "regles wazuh", "regles fixes", "outil de surveillance", "siem"]),
     "ml": ("Qu'est-ce que le ML ?", ["apprentissage automatique", "machine learning", "modele", "intelligence artificielle", "definition ml", "random forest"]),
-    "minute": ("Que veut dire « minute » ici ?", ["fenetre", "unite comptee", "minutes testees", "minutes d'attaque", "comment vous comptez"]),
-    "precision": ("Que veut dire « alertes justifiées » ?", ["precision", "pourcentage d'alertes justifiees", "calcul de la precision"]),
-    "recall": ("Que veut dire « attaques repérées » ?", ["rappel", "recall", "pourcentage d'attaques reperees", "calcul du rappel"]),
+    "minute": ("Qu'est-ce qu'une fenêtre ?", ["que veut dire minute", "unite comptee", "minutes testees", "minutes d'attaque", "comment vous comptez"]),
+    "precision": ("Qu'est-ce que la précision ?", ["que veut dire alertes justifiees", "pourcentage d'alertes justifiees", "calcul de la precision"]),
+    "recall": ("Qu'est-ce que le rappel ?", ["que veut dire attaques reperees", "recall", "pourcentage d'attaques reperees", "calcul du rappel"]),
     "false_alerts": ("Qu'est-ce qu'une fausse alerte ?", ["fausses alertes", "faux positif", "alerte a tort"]),
     "missed": ("Qu'est-ce qu'une attaque manquée ?", ["attaques manquees", "faux negatif", "attaque ratee", "attaque non detectee"]),
     "review": ("Qu'est-ce qu'un cas à vérifier ?", ["cas a revoir", "cas incertain", "le modele hesite", "verification humaine"]),
@@ -40,7 +40,7 @@ TOPICS = {
     "assistant": ("Es-tu une intelligence artificielle ?", ["tu es une ia", "ia", "chatgpt", "comment marche cet assistant", "chatbot", "tu es un robot"]),
 }
 SUGGESTED = {
-    "home": ["desc", "scenarios", "different", "kubernetes", "wazuh", "ml"],
+    "home": ["desc", "result", "scenarios", "different", "kubernetes", "wazuh", "ml"],
     "twin": ["twin", "aws", "kubernetes", "wazuh", "account", "secret"],
     "compare": ["page", "result", "precision", "review", "minute", "limits"],
     "alerts": ["alerts", "false_alerts", "review", "new", "scenarios"],
