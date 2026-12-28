@@ -10,7 +10,7 @@ RULES = {
     "100101": "Liste des Secrets",
     "100107": "Liste des Secrets refusée",
     "100103": "Secret d'un autre espace",
-    "100104": "5 refus en 1 minute",
+    "100104": "2 refus en 1 minute",
     "100105": "10 lectures en 1 minute",
 }
 VERBS = {"get": "lit", "list": "liste", "watch": "surveille", "create": "crée", "delete": "supprime",

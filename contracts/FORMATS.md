@@ -2,7 +2,7 @@
 
 Les valeurs des fichiers dans `examples/` sont fictives. Tout changement est annoncé aux cinq membres.
 
-Les formats 1, 2 et 4 viennent du cahier des charges. Les formats 3 et 5 et les règles de calcul le complètent : l'équipe doit les valider avant le gel.
+Les formats 1, 2 et 4 viennent du cahier des charges. Les formats 3 et 5 et les règles de calcul le complètent. Ils ont servi à toute la chaîne et n'ont pas changé depuis le gel (`freeze-v1`).
 
 ## 1. Identifiant de fenêtre
 

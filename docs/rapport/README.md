@@ -10,14 +10,14 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 4 | [Images Docker légères](03-images-docker.md) | prête |
 | 5 | [Moteurs de conteneurs : runc, crun et Kiri](04-moteurs-de-conteneurs.md) | prête |
 | 6 | [Choix final](05-choix-final.md) | prête |
-| 7 | [Tableau de bord](06-tableau-de-bord.md) | à compléter avec les vrais résultats |
+| 7 | [Tableau de bord](06-tableau-de-bord.md) | prête |
 | 8 | [Infrastructure partagée](07-infrastructure-partagee.md) | prête |
 | 9 | [Collecte des journaux](08-collecte-des-journaux.md) | prête |
 | 10 | [Capture des données](09-capture.md) | prête |
-| 11 | Résultats : Wazuh seul et Wazuh + ML | à écrire après le test final |
+| 11 | [Résultats : Wazuh seul et Wazuh + ML](10-synthese.md#10-résultats-comparés) | dans la synthèse, sections 10 à 12 |
 | 12 | [Réinstallation avec le README (T29)](11-reinstallation.md) | prête |
 
-La [synthèse demandée](10-synthese.md) est à part. C'est un brouillon : chaque valeur manquante porte la mention `À COMPLÉTER` et la tâche qui la fournit.
+La [synthèse demandée](10-synthese.md) est à part. Toutes les valeurs y sont. P3 et P4 doivent encore relire la section 11 (T27).
 
 ## Règles
 

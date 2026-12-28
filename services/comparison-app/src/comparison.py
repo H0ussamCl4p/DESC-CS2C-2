@@ -11,7 +11,7 @@ ATTACKS = {
 }
 
 NORMAL = {
-    "L1": "Lecture de ses propres Secrets",
+    "L1": "Lecture de ses Secrets habituels",
     "L2": "Déploiement d'une application",
     "L3": "Sauvegarde",
     "L4": "Changement de mots de passe",
