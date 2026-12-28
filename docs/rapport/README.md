@@ -17,7 +17,7 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 11 | [Résultats : Wazuh seul et Wazuh + ML](10-synthese.md#10-résultats-comparés) | dans la synthèse, sections 10 à 12 |
 | 12 | [Réinstallation avec le README (T29)](11-reinstallation.md) | prête |
 
-La [synthèse demandée](10-synthese.md) est à part. Toutes les valeurs y sont. P3 et P4 doivent encore relire la section 11 (T27).
+La [synthèse demandée](10-synthese.md) est à part. Toutes les valeurs y sont.
 
 ## Règles
 
