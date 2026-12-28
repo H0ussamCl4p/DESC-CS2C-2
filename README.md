@@ -9,7 +9,7 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Partie | État |
 |---|---|
 | Cluster kind, Wazuh, collecte des journaux, accès de l'équipe | fait et testé |
-| Règles Wazuh R1 à R4 | faites et testées. Seuils provisoires, à fixer sur les données d'entraînement |
+| Règles Wazuh R1 à R4 | faites et testées. Seuils fixés sur l'entraînement : X = 2 refus, Y = 10 lectures en 60 s |
 | Extraction, droits RBAC, variables en Rust | faits et testés |
 | Application Streamlit et vue 3D | faites. La comparaison utilise des **données fictives** |
 | Scénarios et contrôle de la capture | faits et testés sur 5 minutes |

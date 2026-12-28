@@ -77,7 +77,7 @@ La lecture d'une prédiction de test par Wazuh a réussi. Règle ML et essai de 
 | R3 | Il reçoit au moins X réponses 403 (accès refusé) en 60 secondes |
 | R4 | Il réussit au moins Y lectures de Secrets en 60 secondes |
 
-X = 5 et Y = 10 sont provisoires. Valeurs finales, fixées sur l'entraînement : `[À COMPLÉTER : X et Y retenus, T18]`. Avec les valeurs provisoires, 7 cas d'essai sur 7 ont donné le résultat attendu. Cela vérifie les règles, pas la qualité de la détection.
+X = 5 et Y = 10 étaient provisoires, et la capture a tourné avec ces valeurs. Valeurs finales, fixées sur l'entraînement : X = 2 et Y = 10. Avec toutes les règles, X = 2 trouve 73 des 106 fenêtres d'attaque avec 78 fausses alertes, contre 59 et 72 avec X = 5. Les alertes R3 sont recomptées depuis les journaux avec `recount_r3.py`. Avec X = 5, ce recomptage donne les mêmes fenêtres en alerte que Wazuh, toutes règles réunies. Avec les valeurs provisoires, 7 cas d'essai sur 7 ont donné le résultat attendu. Cela vérifie les règles, pas la qualité de la détection.
 
 ## 7. Variables et modèles
 
