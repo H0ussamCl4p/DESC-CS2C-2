@@ -1,0 +1,7 @@
+,Wazuh seul,Wazuh + ML
+trouvées,38.0,45.0
+manquées,25.0,18.0
+fausses alertes,37.0,9.0
+précision,0.507,0.833
+rappel,0.603,0.714
+F1,0.551,0.769
