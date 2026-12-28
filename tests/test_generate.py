@@ -42,6 +42,12 @@ class GenerateTest(unittest.TestCase):
                     key = (run.account, int(moment // 60))
                     self.assertEqual(seen.setdefault(key, run.scenario), run.scenario)
 
+    def test_attacks_and_normal_traffic_use_the_same_tools(self):
+        for seconds, calls in self.plans:
+            for malicious in (True, False):
+                agents = {run.agent for _, run, _ in calls if run.scenario.startswith("A") == malicious}
+                self.assertLessEqual(set(generate.TOOL_AGENTS), agents)
+
     def test_same_seed_same_plan(self):
         self.assertEqual(generate.plan(7200, 1), generate.plan(7200, 1))
 

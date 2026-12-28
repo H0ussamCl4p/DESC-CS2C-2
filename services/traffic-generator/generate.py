@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "data" / "raw" / "execution_log.jsonl"
+OUTPUT = ROOT / "data" / "raw" / "locale" / "execution_log.jsonl"
 
 # Mêmes noms que dans t4-comptes.yaml.
 SECRETS = {
@@ -52,9 +52,13 @@ READABLE = {
     ROTATION: APP_NAMESPACES,
 }
 A4_ACCOUNTS = [("shop", "orders-sa"), ("payments", "billing-sa"), ("hr", "portal-sa")]
-ATTACK_AGENTS = ["curl/8.9.1", "python-requests/2.34.2"]
-# Une attaque A1, A2 ou A3 par tranche de 2 minutes : environ 27 dans la validation B (54 min).
-ATTACK_EVERY = 120
+# Outils utilisés aussi bien par le trafic normal que par les attaques.
+TOOL_AGENTS = ["curl/8.9.1", "python-requests/2.34.2"]
+TOOL_SHARE = 0.25
+# Une attaque A1, A2 ou A3 toutes les 45 secondes : au moins 19 fenêtres dans la validation B en 2 heures.
+ATTACK_EVERY = 45
+SPLIT = {"train": 0.5, "validation_a": 0.15, "validation_b": 0.15, "test": 0.2}
+CONTEXT = "kind-desc"
 
 # Un appel : décalage en secondes depuis le début du scénario, méthode, chemin, corps JSON.
 Call = namedtuple("Call", "offset method path body")
@@ -164,6 +168,8 @@ def plan(seconds, seed):
     runs = []
 
     def agent(account):
+        if rng.random() < TOOL_SHARE:
+            return rng.choice(TOOL_AGENTS)
         return f"{account[1].removesuffix('-sa')}/1.4.2"
 
     def legitimate(scenario, build, accounts, low, high):
@@ -191,17 +197,19 @@ def plan(seconds, seed):
 
     builders = {"A1": a1, "A2": a2, "A3": a3}
     order = []
+    free = dict.fromkeys(ACCOUNTS, 0)
     moment = 0
     while moment < seconds:
         if not order:
             order = rng.sample(sorted(builders), 3)
-        start = moment + rng.uniform(0, ATTACK_EVERY - 40)
+        start = moment + rng.uniform(0, 5)
         # Pas deux attaques différentes en même temps sur un compte : l'étiquette serait ambiguë.
         busy = {account for low, high, account in slow if low - 60 <= start < high}
-        account = rng.choice([a for a in ACCOUNTS if a not in busy])
+        account = rng.choice([a for a in ACCOUNTS if a not in busy and free[a] <= start])
         scenario = order.pop()
-        user_agent = rng.choice([agent(account), rng.choice(ATTACK_AGENTS)])
-        runs.append(Run(start, scenario, account, user_agent, builders[scenario](rng, account)))
+        calls = builders[scenario](rng, account)
+        runs.append(Run(start, scenario, account, agent(account), calls))
+        free[account] = start + calls[-1].offset + 60
         moment += ATTACK_EVERY
 
     calls = [(run.start + call.offset, run, call) for run in runs for call in run.calls]
@@ -224,8 +232,8 @@ class Cluster:
         self.server = cluster["server"].rstrip("/")
         context = config["current-context"]
         # Les attaques visent uniquement notre cluster kind local.
-        if not context.startswith("kind-") or urlparse(self.server).hostname not in ("127.0.0.1", "localhost"):
-            sys.exit(f"Refusé : le contexte « {context} » ({self.server}) n'est pas un cluster kind local.")
+        if context != CONTEXT or urlparse(self.server).hostname not in ("127.0.0.1", "localhost"):
+            sys.exit(f"Refusé : le contexte « {context} » ({self.server}) n'est pas notre cluster kind local.")
         with tempfile.NamedTemporaryFile(suffix=".crt", delete=False) as file:
             file.write(base64.b64decode(cluster["certificate-authority-data"]))
         self.ca = file.name
@@ -250,6 +258,17 @@ class Cluster:
             data=None if call.body is None else json.dumps(call.body),
             headers={"Authorization": f"Bearer {self.token(account)}", "User-Agent": agent,
                      "Content-Type": kind})
+
+
+def write_plan(path, start, minutes, seed):
+    """Même fichier que capture.py, pour que check_capture.py puisse contrôler la capture."""
+    def text(share):
+        return (start + timedelta(minutes=minutes * share)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    content = {"run": f"p2-{seed}", "start": text(0), "end": text(1), "test_start": text(0.8), "split": SPLIT,
+               "accounts": [":".join(account) for account in ACCOUNTS]}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
 
 
 class Recorder:
@@ -340,6 +359,7 @@ def main():
     print(f"{len(schedule)} appels prévus. Journal : {args.output}")
     print(f"Pour reprendre après une coupure : ajoutez --start {resume}")
     keep_awake()
+    write_plan(args.output.parent / "plan.json", start, args.minutes, args.seed)
 
     recorder = Recorder(args.output)
     next_status = time.monotonic() + 300
