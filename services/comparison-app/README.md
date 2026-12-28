@@ -9,6 +9,7 @@ Compare les deux configurations, affiche des exemples d'alertes et montre l'effe
 | Page | État |
 |---|---|
 | Accueil | faite |
+| Vue 3D | faite, sur les vrais événements de Wazuh |
 | Comparaison | faite, sur données fictives |
 | Alertes | faite, sur données fictives ; lecture directe de Wazuh à venir (T26) |
 | Seuils | faite, sur données fictives |
@@ -34,9 +35,44 @@ docker compose -f services/compose.yaml up --build comparison-app
 
 L'application s'ouvre aussi sur http://localhost:8501. Pour de vraies données, définir `COMPARISON_DATA` avec le chemin complet du dossier avant la commande.
 
+Pour la vue 3D en direct, ajouter `--env-file .env` après `docker compose`. Sans accès à Wazuh, la page rejoue un essai.
+
 Le conteneur n'a pas les droits administrateur, ses fichiers sont en lecture seule et sa mémoire est limitée à 512 Mio. Il redémarre seul après une panne. Voir [les mesures](../../docs/rapport/03-images-docker.md).
 
 `requirements.txt` contient seulement les bibliothèques de l'application, avec les versions du fichier principal.
+
+## Vue 3D
+
+La page montre l'architecture complète : région AWS, zone, centre de données, machine, cluster Kubernetes, intérieur de Wazuh, ordinateurs de l'équipe.
+
+| Mode | Source |
+|---|---|
+| En direct | `wazuh-archives-*`, lu toutes les 4 secondes avec le compte `equipe` du fichier `.env` |
+| Rejouer un essai | `src/replay.json`, 31 demandes d'un vrai essai du 28 décembre 2026 |
+
+- Un point est une demande au cluster. Il devient orange si une règle Wazuh s'est déclenchée. Son trajet est ralenti, et seules les demandes de la dernière minute sont animées.
+- Si Wazuh ne répond pas, la page l'écrit et passe au rejeu.
+- Le mot de passe reste côté Python. Le navigateur reçoit seulement des événements simplifiés, sans adresse IP.
+- Mesuré en direct : événements, alertes, prédictions reçues, délai entre la demande et Wazuh, réponse du cluster et de l'écran Wazuh.
+- Écrit à la main dans `scene/src/nodes.js` : région, zone, type de machine et disque, relevés sur AWS le 28 décembre 2026. À corriger si le serveur est recréé.
+- Illustration : le centre de données. AWS ne dit pas quel bâtiment abrite la machine.
+- Les traits pointillés sont le trajet du ML. Un point bleu y passe seulement si une prédiction arrive dans Wazuh.
+
+Le dessin utilise Three.js 0.188.0 (licence MIT), inclus dans `src/static/architecture.js` : rien n'est chargé depuis un autre site. Pour le modifier :
+
+```powershell
+cd services/comparison-app/scene
+npm ci
+npm run build
+```
+
+| Fichier de `scene/src/` | Contenu |
+|---|---|
+| `nodes.js` | objets, textes, trajets et vues |
+| `objects.js` | formes 3D |
+| `main.js` | caméra, animation et clics |
+
+Sources sur les zones AWS : [Availability Zones](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html).
 
 ## Données
 
@@ -87,6 +123,7 @@ La page Alertes montre au plus 20 requêtes par minute : d'abord celles sur les 
 |---|---|
 | `app.py` | démarrage, navigation et lecture des données |
 | `home.py`, `compare.py`, `alerts.py`, `thresholds.py`, `model.py` | une page par fichier |
+| `twin.py`, `live.py`, `loader.js`, `architecture.css` | vue 3D : page, lecture de Wazuh, chargement et apparence |
 | `chat.py`, `assistant.py` | fenêtre de Pandoc, reconnaissance des questions |
 | `comparison.py` | calculs, sans Streamlit |
 | `build_evidence.py` | création de `evidence.jsonl`, à lancer à la main |
