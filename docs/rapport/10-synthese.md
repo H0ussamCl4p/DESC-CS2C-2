@@ -91,11 +91,11 @@ Chaque fenêtre devient une ligne de douze variables.
 | Contexte | adresse IP nouvelle, programme client nouveau |
 | Droits RBAC | droits sensibles détenus, part utilisée, premier usage |
 
-RBAC est le système de droits de Kubernetes. L'idée d'utiliser ces droits vient de JANUS [1], dont le gain n'est pas transposable à notre projet. Nous mesurerons donc leur effet : `[À COMPLÉTER : PR-AUC avec et sans les variables RBAC, T20]`.
+RBAC est le système de droits de Kubernetes. L'idée d'utiliser ces droits vient de JANUS [1], dont le gain n'est pas transposable à notre projet. Nous avons donc mesuré leur effet sur la validation A : avec le Random Forest, la PR-AUC passe de 0,837 sans elles à 0,899 avec elles.
 
 Le même programme sert à l'entraînement et à la détection, pour obtenir les mêmes valeurs [2]. Le déclenchement d'une règle Wazuh n'est jamais une variable.
 
-Deux modèles seront comparés sur les mêmes données. La **régression logistique** combine les variables avec des poids. **Random Forest** fait voter plusieurs arbres de décision.
+Deux modèles ont été comparés sur les mêmes données. La **régression logistique** combine les variables avec des poids. **Random Forest** fait voter plusieurs arbres de décision.
 
 ## 8. Hyperparamètres et seuils
 
@@ -103,17 +103,19 @@ Un hyperparamètre est un réglage choisi avant l'apprentissage. Le protocole pr
 
 | Modèle | Hyperparamètres retenus | PR-AUC, validation A |
 |---|---|---|
-| Régression logistique | `[À COMPLÉTER : hyperparamètres retenus, T19]` | `[À COMPLÉTER : PR-AUC, T19]` |
-| Random Forest | `[À COMPLÉTER : hyperparamètres retenus, T19]` | `[À COMPLÉTER : PR-AUC, T19]` |
+| Régression logistique | C = 1,1436, class_weight = None | 0,805 |
+| Random Forest | n_estimators = 478, max_depth = 8, min_samples_leaf = 1, max_features = None, class_weight = balanced | 0,899 |
 
-Modèle choisi : `[À COMPLÉTER : modèle retenu et raison, T19]`.
+Modèle choisi : le Random Forest, avec une PR-AUC de 0,899 sur la validation A, contre 0,805 pour la régression logistique. Ces chiffres viennent de la validation et non du test. La PR-AUC, mesurée sur les données qui ont servi à choisir le modèle, est probablement optimiste.
 
-Les deux seuils seront calibrés par prédiction conforme : ils sont placés d'après les scores de fenêtres que le modèle n'a pas apprises [21]. Nous visons au plus 5 % de fenêtres légitimes classées suspectes et 5 % d'attaques classées bénignes. Il faut au moins 19 fenêtres de chaque classe pour ce calcul.
+Les deux seuils sont calibrés sur la validation B (88 fenêtres normales et 30 d'attaque), en visant au plus 5 % d'erreur de chaque côté. Sous le seuil bas, aucune alerte n'est levée. Au-dessus du seuil haut, une alerte est levée. Entre les deux, la règle Wazuh décide.
+
+La méthode est la prédiction conforme : les seuils sont placés d'après les scores de fenêtres que le modèle n'a pas apprises [21]. Il faut au moins 19 fenêtres de chaque classe pour ce calcul.
 
 | Seuil | Valeur | Erreur visée | Erreur observée sur le test, hors A4 |
 |---|---|---|---|
-| Haut | `[À COMPLÉTER : seuil haut, T21]` | 5 % des fenêtres légitimes | `[À COMPLÉTER : part des fenêtres légitimes classées suspectes, T24]` |
-| Bas | `[À COMPLÉTER : seuil bas, T21]` | 5 % des attaques | `[À COMPLÉTER : part des attaques classées bénignes, T24]` |
+| Haut | 0,46 | 5 % des fenêtres légitimes | `[À COMPLÉTER : part des fenêtres légitimes classées suspectes, T24]` |
+| Bas | 0,17 | 5 % des attaques | `[À COMPLÉTER : part des attaques classées bénignes, T24]` |
 
 ## 9. Décision finale
 
