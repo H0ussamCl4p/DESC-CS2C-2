@@ -33,7 +33,7 @@ La capture dure deux heures au lieu des six prévues, à cause du retard. Le nom
 ## Ce que le contrôle vérifie
 
 - **Rien ne manque.** Chaque appel envoyé est cherché dans Wazuh avec son `audit_id`. Une collecte ne doit pas être supposée complète [26].
-- **Rien n'est perdu à la source.** Kubernetes compte les événements d'audit perdus dans `apiserver_audit_error_total` [25]. Ce compteur n'apparaît qu'à la première perte. Il était absent avant la capture, et sera relevé après. Le journal utilise le mode par défaut, `blocking`.
+- **Rien n'est perdu à la source.** Kubernetes compte les événements d'audit perdus dans `apiserver_audit_error_total` [25]. Ce compteur n'apparaît qu'à la première perte. Il était absent avant la capture et absent après : aucune perte signalée. Le journal utilise le mode par défaut, `blocking`.
 - **Pas de trou.** Chaque minute doit contenir au moins un appel.
 - **Assez de fenêtres pour calibrer.** Il en faut au moins 19 de chaque classe dans la validation B, voir [le calcul](../references.md#pourquoi-au-moins-19-fenêtres-par-classe).
 - **Le test reste caché.** Seul son nombre de fenêtres est affiché. Ses étiquettes ne servent qu'après le gel.
@@ -56,7 +56,26 @@ Le délai compare l'horloge de l'API et celle de Wazuh, qui tournent sur la mêm
 
 ## Capture principale
 
-Lancée le 28 décembre 2026, de 11 h 39 à 13 h 39 UTC, avec 3 777 appels prévus. La partie test commence à 13 h 15. Résultats du contrôle : à compléter à la fin.
+Faite le 28 décembre 2026, de 11 h 39 à 13 h 39 UTC. La partie test commence à 13 h 15. Contrôle final à 13 h 41 :
+
+| Mesure | Résultat |
+|---|---|
+| Appels prévus et envoyés | 3 777 sur 3 777 |
+| Appels sans réponse | 0 |
+| Appels partis avec plus d'une seconde de retard | 0 |
+| Appels retrouvés dans Wazuh | 3 777 sur 3 777, sans doublon |
+| Délai entre l'API et Wazuh | médiane 1,0 s, 95e centile 1,9 s |
+| Minutes sans appel | 0 |
+| Pertes signalées par Kubernetes | aucune |
+
+| Partie | Fenêtres légitimes | Fenêtres d'attaque | Total |
+|---|---|---|---|
+| Entraînement | 288 | 106 | 394 |
+| Validation A | 77 | 32 | 109 |
+| Validation B | 88 | 30 | 118 |
+| Test | cachées jusqu'au gel | cachées jusqu'au gel | 163 |
+
+Au total, 784 fenêtres. La validation B dépasse le minimum de 19 fenêtres de chaque classe.
 
 ## Limites
 

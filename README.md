@@ -13,8 +13,8 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Extraction, droits RBAC, variables en Rust | faits et testés |
 | Application Streamlit et vue 3D | faites. La comparaison utilise des **données fictives** |
 | Scénarios et contrôle de la capture | faits et testés sur 5 minutes |
-| Capture de deux heures | en cours le 28 décembre 2026 |
-| Tableau de bord Wazuh | à venir |
+| Capture de deux heures | faite le 28 décembre 2026 : 3 777 appels, tous retrouvés dans Wazuh |
+| Tableau de bord Wazuh | fait par P3 et exporté. Le graphique des alertes ML est à venir |
 | Étiquettes, entraînement, seuils du modèle | à venir |
 | Règle ML et envoi des prédictions au serveur partagé | à venir |
 | Résultats | à venir |
