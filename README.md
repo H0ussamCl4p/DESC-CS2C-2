@@ -4,7 +4,7 @@ Projet fédérateur, ENSAM Casablanca, filière Cybersécurité et Cloud Computi
 
 Nous détectons l'accès inhabituel d'un compte de service Kubernetes à des Secrets, puis nous mesurons ce que le machine learning ajoute aux règles Wazuh sur les mêmes données de test.
 
-**État : en construction.** Les règles Wazuh, l'extraction, le calcul des variables, l'envoi des prédictions et l'application Streamlit sont écrits, mais pas encore testés avec un vrai Wazuh. Le cluster kind, l'installation de Wazuh, les scénarios et l'entraînement du modèle restent à ajouter.
+**État : en construction.** Les règles Wazuh, l'extraction, le calcul des variables, l'envoi des prédictions et l'application Streamlit sont écrits. Le cluster kind et Wazuh s'installent avec une commande, et les règles, l'extraction et l'envoi d'une prédiction y ont été testés. Les scénarios, la capture, l'entraînement du modèle et la règle ML restent à ajouter.
 
 ## Organisation
 
@@ -28,7 +28,7 @@ Voir [les fiches du rapport](docs/rapport/README.md), [l'architecture](docs/arch
 
 ## Installation
 
-Prérequis : Docker, kind, kubectl et Python 3.13.
+Prérequis : Python 3.13, et kubectl pour les scénarios.
 
 ```powershell
 python -m venv .venv
@@ -37,11 +37,11 @@ pip install -r requirements.txt
 python -m unittest discover tests
 ```
 
-Les étapes pour Wazuh, kind et la démonstration seront ajoutées quand elles auront été testées.
+Wazuh et le cluster kind sont partagés par toute l'équipe : suivre [infra/README.md](infra/README.md). Les étapes de la démonstration seront ajoutées quand elles auront été testées.
 
 ## Connexion à Wazuh
 
-Copier `.env.example` en `.env`, puis le remplir. `WAZUH_INDEXER_VERIFY=false` désactive la vérification du certificat, car celui du Wazuh de laboratoire est auto-signé. Mettre `true` avec un certificat reconnu. Ne jamais envoyer `.env` dans Git.
+Copier en `.env` le fichier `equipe.env` reçu du responsable du serveur. `WAZUH_INDEXER_VERIFY=false` désactive la vérification du certificat, car celui du Wazuh de laboratoire est auto-signé. Mettre `true` avec un certificat reconnu. Ne jamais envoyer `.env` dans Git.
 
 ## Règles de travail
 

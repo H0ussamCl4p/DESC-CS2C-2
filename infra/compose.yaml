@@ -1,0 +1,121 @@
+name: desc-wazuh
+
+services:
+  certs:
+    image: desc/wazuh-manager:4.14.12
+    pull_policy: never
+    entrypoint: [bash, /certs.sh]
+    network_mode: none
+    volumes:
+      - ./wazuh/certs.sh:/certs.sh:ro
+      - certs:/certs
+
+  indexer:
+    image: desc/wazuh-indexer:4.14.12
+    build:
+      context: wazuh
+      target: indexer
+    pull_policy: never
+    hostname: wazuh.indexer
+    labels:
+      desc.config: ${DESC_CONFIG:-}
+    entrypoint: [bash, /indexer.sh]
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    ports: ["127.0.0.1:9200:9200"]
+    environment:
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      ADMIN_PASSWORD: ${WAZUH_INDEXER_PASSWORD:?}
+      TEAM_PASSWORD: ${WAZUH_TEAM_PASSWORD:?}
+      DASHBOARD_PASSWORD: ${WAZUH_DASHBOARD_PASSWORD:?}
+    volumes:
+      - ./wazuh/indexer.sh:/indexer.sh:ro
+      - ./wazuh/indexer.yml:/usr/share/wazuh-indexer/config/opensearch.yml:ro
+      - certs:/usr/share/wazuh-indexer/config/certs:ro
+      - indexer-data:/var/lib/wazuh-indexer
+    mem_limit: 1400m
+    healthcheck:
+      test: [CMD-SHELL, "curl -sfk -u \"admin:$$ADMIN_PASSWORD\" https://localhost:9200/_cluster/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  manager:
+    image: desc/wazuh-manager:4.14.12
+    build:
+      context: wazuh
+      target: manager
+    pull_policy: never
+    hostname: wazuh.manager
+    labels:
+      desc.config: ${DESC_CONFIG:-}
+      desc.rules: ${DESC_RULES:-}
+    depends_on:
+      indexer:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      INDEXER_URL: https://wazuh.indexer:9200
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: ${WAZUH_INDEXER_PASSWORD:?}
+      FILEBEAT_SSL_VERIFICATION_MODE: full
+      SSL_CERTIFICATE_AUTHORITIES: /certs/root-ca.pem
+      SSL_CERTIFICATE: /certs/manager.pem
+      SSL_KEY: /certs/manager-key.pem
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: ${WAZUH_API_PASSWORD:?}
+    volumes:
+      - ./wazuh/manager.conf:/wazuh-config-mount/etc/ossec.conf:ro
+      - ./wazuh/archives.sh:/entrypoint-scripts/archives.sh:ro
+      - ../detection/rules:/wazuh-config-mount/etc/rules:ro
+      - ./runtime/audit:/var/log/k8s-audit:ro
+      - ../data/processed:/var/log/desc:ro
+      - certs:/certs:ro
+      - manager-queue:/var/ossec/queue
+      - manager-logs:/var/ossec/logs
+      - filebeat-data:/var/lib/filebeat
+    mem_limit: 1200m
+    healthcheck:
+      test: [CMD-SHELL, "/var/ossec/bin/wazuh-control status | grep -q 'wazuh-analysisd is running' && curl -sk https://localhost:55000 | grep -q Unauthorized"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  dashboard:
+    image: wazuh/wazuh-dashboard:4.14.12
+    profiles: [dashboard]
+    hostname: wazuh.dashboard
+    depends_on:
+      manager:
+        condition: service_healthy
+    restart: unless-stopped
+    ports: ["127.0.0.1:5601:5601"]
+    environment:
+      NODE_OPTIONS: --max-old-space-size=512
+      DASHBOARD_USERNAME: kibanaserver
+      DASHBOARD_PASSWORD: ${WAZUH_DASHBOARD_PASSWORD:?}
+      WAZUH_API_URL: https://wazuh.manager
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: ${WAZUH_API_PASSWORD:?}
+    volumes:
+      - ./wazuh/dashboard.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
+      - certs:/usr/share/wazuh-dashboard/certs:ro
+    mem_limit: 900m
+    healthcheck:
+      test: [CMD-SHELL, "curl -sk -o /dev/null -w '%{http_code}' https://localhost:5601/app/login | grep -q 200"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+networks:
+  default:
+    name: desc-wazuh
+
+volumes:
+  certs:
+  indexer-data:
+  manager-queue:
+  manager-logs:
+  filebeat-data:

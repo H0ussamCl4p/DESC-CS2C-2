@@ -112,6 +112,30 @@ function drawPipeline() {
   s.save("pipeline.svg", "Du journal à l'alerte");
 }
 
+function drawServer() {
+  const s = new Sketch(1200, 600);
+  s.text(40, 52, "Un seul Wazuh pour toute l'équipe", { size: 38 });
+  s.text(40, 115, "Ordinateurs de l'équipe", { size: 25 });
+  s.box(40, 140, 290, 110, GREEN, "Règles et écran", ["navigateur"]);
+  s.box(40, 275, 290, 110, GREEN, "Scénarios", ["kubectl"]);
+  s.box(40, 410, 290, 110, BLUE, "Modèle et Streamlit", ["Python et Rust"]);
+
+  s.add(s.generator.rectangle(600, 90, 560, 440, s.options({ strokeLineDash: [10, 8] })));
+  s.text(625, 128, "Serveur AWS", { size: 25 });
+  s.box(640, 150, 480, 140, YELLOW, "Wazuh", ["archives, alertes et règles", "images réduites de 59 %"]);
+  s.box(640, 390, 480, 110, WHITE, "Cluster kind", ["comptes de service et faux Secrets"]);
+  s.arrow(880, 382, 880, 300);
+  s.text(900, 350, "journal d'audit", { size: 21 });
+
+  for (const y of [195, 330, 465]) s.line(338, y, 440, 330);
+  s.arrow(440, 330, 592, 330);
+  s.text(516, 300, "tunnel SSH", { size: 23, align: "center" });
+  s.text(516, 365, "clé et adresse", { size: 20, color: MUTED, align: "center" });
+  s.text(516, 390, "autorisées", { size: 20, color: MUTED, align: "center" });
+  s.text(40, 570, "Wazuh n'est pas visible sur Internet : seul SSH est ouvert.", { size: 22, color: MUTED });
+  s.save("serveur.svg", "Serveur partagé et accès de l'équipe");
+}
+
 function drawWindow() {
   const s = new Sketch(1200, 700);
   s.text(40, 52, "Une minute d'activité devient une ligne de variables", { size: 36 });
@@ -305,6 +329,7 @@ function drawFailure() {
 }
 
 drawPipeline();
+drawServer();
 drawWindow();
 drawBenchmark();
 drawEngines();

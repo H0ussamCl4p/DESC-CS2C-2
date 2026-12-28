@@ -19,6 +19,12 @@ flowchart LR
     wazuh -->|alertes| app
 ```
 
+## Où tourne chaque composant
+
+![Un serveur partagé et un tunnel par membre](schemas/serveur.svg)
+
+Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accèdent par un tunnel SSH et gardent sur leur ordinateur l'extraction, l'entraînement et Streamlit. Le service `detector` écrit ses prédictions sur le serveur, où Wazuh les lit. Installation et accès : [infra/README.md](../infra/README.md).
+
 | Composant | Type | Exécution |
 |---|---|---|
 | Wazuh | service | continue |
