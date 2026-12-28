@@ -17,7 +17,8 @@ Une fiche par sujet, prête à copier dans le rapport. Les images sont dans [doc
 | 11 | [Résultats : Wazuh seul et Wazuh + ML](10-synthese.md#10-résultats-comparés) | dans la synthèse, sections 10 à 12 |
 | 12 | [Haute disponibilité et scalabilité](12-disponibilite.md) | architecture proposée, non déployée |
 | 13 | [Réinstallation avec le README (T29)](11-reinstallation.md) | prête |
-| 14 | [Questions du jury](13-questions-jury.md) | prête |
+| 14 | [Cas où les décisions diffèrent](14-cas-differents.md) | prête |
+| 15 | [Questions du jury](13-questions-jury.md) | prête |
 
 La [synthèse demandée](10-synthese.md) est à part.
 
