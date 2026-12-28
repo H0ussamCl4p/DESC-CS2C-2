@@ -48,7 +48,7 @@ Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accède
 | Cluster kind | infrastructure | appels | journal d'audit, droits RBAC |
 | Wazuh | service | journal d'audit, `predictions.jsonl` | archives et alertes |
 | `ml-pipeline` | tâche | archives, alertes, droits RBAC | modèle, seuils et scores |
-| `detector` | tâche, lancée par lot | scores et seuils | `predictions.jsonl` |
+| `detector` | tâche, par lot ou chaque minute | scores et seuils | `predictions.jsonl` ou `live.jsonl` |
 | `comparison-app` | service | prédictions, étiquettes, alertes | tableau de bord |
 | `features-rs` | programme partagé | événements, droits RBAC | `features.csv` |
 

@@ -172,6 +172,14 @@ python services/detector/src/publish.py data/processed/predictions.jsonl
 
 La règle ML 100201 crée une alerte pour chaque prédiction dont la décision est `alert`.
 
+Pour donner un score à chaque minute au lieu d'un lot, sans rien envoyer :
+
+```powershell
+python services/detector/src/watch.py
+```
+
+Options et vérification : [README du détecteur](services/detector/README.md#score-chaque-minute).
+
 **7. Relier les prédictions aux journaux**, après l'étape 6 :
 
 ```powershell
@@ -223,7 +231,7 @@ La version actuelle tourne sur un seul serveur, avec redémarrage automatique de
 | Kubernetes | un nœud | trois nœuds de contrôle | ajouter des nœuds |
 | Serveur Wazuh | un | un nœud maître et deux nœuds de travail | ajouter des nœuds de travail |
 | Données Wazuh | un indexeur | trois indexeurs, données copiées | ajouter des indexeurs |
-| Variables et score | une tâche | tâche relancée en cas d'échec | répartir les comptes entre plusieurs tâches |
+| Variables et score | un programme, par lot ou chaque minute | tâche relancée en cas d'échec | répartir les comptes entre plusieurs tâches |
 | Streamlit | une copie | deux copies | ajouter des copies |
 
 Détail, étapes et tests à faire : [haute disponibilité et scalabilité](docs/rapport/12-disponibilite.md).
