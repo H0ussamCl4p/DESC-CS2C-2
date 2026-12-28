@@ -1,6 +1,6 @@
 # Synthèse du projet
 
-**État : brouillon du 28 décembre 2026.** Le modèle n'est pas encore entraîné et l'évaluation n'a pas eu lieu. Chaque valeur manquante est marquée `À COMPLÉTER`, avec la tâche qui doit la fournir. Les numéros entre crochets renvoient aux [références](../references.md).
+**État : brouillon du 28 décembre 2026.** Le test a été évalué une seule fois, après le gel des réglages (tag `freeze-v1`). Les chiffres du test sont calculés par P5 et restent à confirmer par P4 (T24). La règle ML de Wazuh reste à faire et est marquée `À COMPLÉTER`. Les numéros entre crochets renvoient aux [références](../references.md).
 
 ## 1. Question et réponse
 
@@ -8,7 +8,7 @@
 
 Les deux configurations sont **Wazuh seul**, avec des règles fixes, et **Wazuh + ML**. Wazuh est l'outil qui centralise les journaux et crée les alertes.
 
-**Réponse.** `[À COMPLÉTER : réponse en deux phrases avec les cas manqués et les fausses alertes des deux configurations, T24]`
+**Réponse.** Sur les attaques connues, le ML fait passer les cas manqués de 11 à 4 sur 45, et les fausses alertes de 37 à 9 sur 100 fenêtres légitimes. Il n'aide pas contre l'attaque lente, absente de l'entraînement : 14 fenêtres sur 18 sont manquées dans les deux configurations.
 
 ## 2. Contexte cloud
 
@@ -32,10 +32,10 @@ Nous ne voyons pas le vol du jeton, seulement son utilisation. La difficulté es
 1. L'API écrit chaque demande dans un journal d'audit : qui, quoi, quand et avec quelle réponse. Le contenu des Secrets n'y figure pas.
 2. Wazuh lit ce fichier, archive les événements et applique ses règles.
 3. Un script Python extrait les événements, et un programme Rust calcule les variables.
-4. Le modèle donnera un score. La prédiction retournera dans Wazuh, où une règle créera l'alerte.
-5. L'application Streamlit comparera les deux configurations.
+4. Le modèle donne un score. La prédiction retourne dans Wazuh, où une règle doit créer l'alerte.
+5. L'application Streamlit compare les deux configurations.
 
-La lecture d'une prédiction de test par Wazuh a réussi. Règle ML et essai de ses deux cas : `[À COMPLÉTER : numéro de la règle ML, cas qui la déclenche et cas qui ne la déclenche pas, T23]`. Détails : [architecture](../architecture.md) et [collecte](08-collecte-des-journaux.md).
+Les 163 prédictions du test ont été envoyées à Wazuh et toutes retrouvées. Les résultats comparés sont calculés à partir de ces prédictions, pas des alertes de la règle ML. Règle ML et essai de ses deux cas : `[À COMPLÉTER : numéro de la règle ML, cas qui la déclenche et cas qui ne la déclenche pas, T23]`. Détails : [architecture](../architecture.md) et [collecte](08-collecte-des-journaux.md).
 
 ## 5. Données et protocole
 
@@ -64,7 +64,7 @@ La lecture d'une prédiction de test par Wazuh a réussi. Règle ML et essai de 
 | Entraînement | 50 % | apprendre, fixer X et Y | 288 / 106 |
 | Validation A | 15 % | choisir le modèle et ses réglages | 77 / 32 |
 | Validation B | 15 % | calibrer les deux seuils | 88 / 30 |
-| Test | 20 % | évaluer une seule fois, après le gel des réglages | 163 au total, `[À COMPLÉTER : nombre de fenêtres par classe, T17]` |
+| Test | 20 % | évaluer une seule fois, après le gel des réglages | 100 / 63, dont 18 fenêtres A4 |
 
 **Contrôle.** Une collecte ne doit pas être supposée complète [26]. Pendant une répétition de 5 minutes, les 188 appels envoyés ont été retrouvés dans Wazuh. Pendant la capture principale, les 3 777 appels ont aussi été retrouvés, sans doublon, et Kubernetes n'a signalé aucune perte. Détails : [fiche capture](09-capture.md).
 
@@ -114,8 +114,8 @@ La méthode est la prédiction conforme : les seuils sont placés d'après les s
 
 | Seuil | Valeur | Erreur visée | Erreur observée sur le test, hors A4 |
 |---|---|---|---|
-| Haut | 0,46 | 5 % des fenêtres légitimes | `[À COMPLÉTER : part des fenêtres légitimes classées suspectes, T24]` |
-| Bas | 0,17 | 5 % des attaques | `[À COMPLÉTER : part des attaques classées bénignes, T24]` |
+| Haut | 0,46 | 5 % des fenêtres légitimes | 4,0 % (4 sur 100) |
+| Bas | 0,17 | 5 % des attaques | 6,7 % (3 sur 45), au-dessus de l'objectif |
 
 ## 9. Décision finale
 
@@ -135,12 +135,22 @@ La **précision** est la part des alertes qui sont de vraies attaques. Le **rapp
 
 | Mesure | Wazuh seul | Wazuh + ML |
 |---|---|---|
-| Attaques détectées | `[À COMPLÉTER : attaques détectées par Wazuh seul, T24]` | `[À COMPLÉTER : attaques détectées par Wazuh + ML, T24]` |
-| Attaques manquées | `[À COMPLÉTER : attaques manquées par Wazuh seul, T24]` | `[À COMPLÉTER : attaques manquées par Wazuh + ML, T24]` |
-| Fausses alertes | `[À COMPLÉTER : fausses alertes de Wazuh seul, T24]` | `[À COMPLÉTER : fausses alertes de Wazuh + ML, T24]` |
-| Précision | `[À COMPLÉTER : précision de Wazuh seul, T24]` | `[À COMPLÉTER : précision de Wazuh + ML, T24]` |
-| Rappel | `[À COMPLÉTER : rappel de Wazuh seul, T24]` | `[À COMPLÉTER : rappel de Wazuh + ML, T24]` |
-| Cas à revoir | sans objet | `[À COMPLÉTER : nombre de cas incertains, T24]` |
+| Attaques détectées | 34 sur 45 | 41 sur 45 |
+| Attaques manquées | 11 | 4 |
+| Fausses alertes | 37 sur 100 | 9 sur 100 |
+| Précision | 0,48 | 0,82 |
+| Rappel | 0,76 | 0,91 |
+| Cas à revoir | sans objet | 34 sur 145 |
+
+Le score F1, qui combine précision et rappel, passe de 0,59 à 0,86. La PR-AUC du modèle sur ce groupe est de 0,92.
+
+| Attaque | Fenêtres | Wazuh seul | Wazuh + ML |
+|---|---|---|---|
+| A1, liste puis lectures rapides | 12 | 12 | 11 |
+| A2, exploration des droits | 20 | 9 | 17 |
+| A3, plusieurs namespaces | 13 | 13 | 13 |
+
+Le gain en détection vient donc seulement de A2.
 
 **Attaque nouvelle (A4), absente de l'entraînement et de la calibration**
 
@@ -148,22 +158,46 @@ Ce groupe ne contient que des attaques. La précision et les fausses alertes son
 
 | Mesure | Wazuh seul | Wazuh + ML |
 |---|---|---|
-| Attaques détectées | `[À COMPLÉTER : fenêtres A4 détectées par Wazuh seul, T24]` | `[À COMPLÉTER : fenêtres A4 détectées par Wazuh + ML, T24]` |
-| Attaques manquées | `[À COMPLÉTER : fenêtres A4 manquées par Wazuh seul, T24]` | `[À COMPLÉTER : fenêtres A4 manquées par Wazuh + ML, T24]` |
+| Attaques détectées | 4 sur 18 | 4 sur 18 |
+| Attaques manquées | 14 | 14 |
 | Fausses alertes | sans objet | sans objet |
 | Précision | sans objet | sans objet |
-| Rappel | `[À COMPLÉTER : rappel A4 de Wazuh seul, T24]` | `[À COMPLÉTER : rappel A4 de Wazuh + ML, T24]` |
+| Rappel | 0,22 | 0,22 |
 
 ## 11. Cas où les décisions diffèrent
 
-`[À COMPLÉTER : au moins une fenêtre avec son identifiant, son scénario, les règles déclenchées, le score, les deux décisions et l'explication, T27]`
+Sur l'ensemble du test, A4 compris, les décisions diffèrent pour 43 fenêtres.
 
-Si toutes les décisions sont identiques, nous analyserons ici une limite commune, comme le demande le sujet.
+| Effet du ML | Fenêtres |
+|---|---|
+| Attaque gagnée | 10 (8 A2 et 2 A4) |
+| Attaque perdue | 3 (1 A1 et 2 A4) |
+| Fausse alerte retirée | 29 |
+| Fausse alerte ajoutée | 1 |
+
+Quatre exemples du 28 décembre, en heure UTC :
+
+| Fenêtre | Scénario | Règles | Score | Wazuh seul | Wazuh + ML |
+|---|---|---|---|---|---|
+| `ops:backup-sa:2026-12-28T13:24:00Z` | A2 | aucune | 0,996 | pas d'alerte | alerte |
+| `ops:deploy-sa:2026-12-28T13:36:00Z` | A1 | R1 | 0,111 | alerte | pas d'alerte |
+| `ops:backup-sa:2026-12-28T13:17:00Z` | L3 | R1, R2 | 0,117 | alerte | pas d'alerte |
+| `shop:web-sa:2026-12-28T13:21:00Z` | L1 | aucune | 0,894 | pas d'alerte | alerte |
+
+1. **Attaque gagnée.** Le compte demande seulement la liste de ses propres droits. Aucune règle ne surveille cette demande.
+2. **Attaque perdue.** Le compte de déploiement liste les Secrets de son namespace, puis en lit quatre. Cela ressemble à un déploiement normal, qui lit aussi plusieurs Secrets.
+3. **Fausse alerte retirée.** La sauvegarde liste et lit les Secrets d'un autre namespace. C'est son travail, mais les règles ne le savent pas.
+4. **Fausse alerte ajoutée.** L'application lit ses propres Secrets huit fois en huit secondes, depuis une adresse IP nouvelle.
+
+Ces explications décrivent les événements de chaque fenêtre. Nous n'avons pas mesuré le poids de chaque variable dans le score.
 
 ## 12. Limites
 
 - **Activité simulée.** Les conclusions ne valent que pour les scénarios testés. C'est une évaluation de laboratoire [17], [20].
 - **Attaques trop fréquentes.** Une attaque commence toutes les 45 secondes environ, bien plus que dans la réalité. La précision mesurée ne vaut pas pour un vrai cluster [18].
+- **Une règle simple aurait aussi trouvé A2.** Dans notre capture, seules les attaques A2 demandent la liste de leurs droits. Une règle Wazuh sur cette demande, ajoutée à R1 à R4, aurait détecté 42 attaques connues sur 45, avec les mêmes 37 fausses alertes. Ce calcul a été fait après le test, à titre d'explication, et n'a rien changé aux réglages. L'apport le plus solide du ML est donc la baisse des fausses alertes.
+- **R3 recomptée.** La capture a tourné avec X = 5. Les alertes R3 à X = 2 viennent d'un recomptage des journaux.
+- **Objectif d'erreur dépassé d'un côté.** 6,7 % des attaques connues sont classées bénignes, pour 5 % visés. Cela représente 3 fenêtres sur 45.
 - **Capture courte.** Deux heures au lieu des six prévues.
 - **Peu de fenêtres de calibration.** 19 par classe est un minimum de calcul, pas une taille confortable. Les auteurs de la méthode conseillent environ 1 000 points [21].
 - **Minutes voisines liées.** Elles se ressemblent, alors que la garantie suppose des données comparables entre calibration et test. Les 5 % sont un objectif à vérifier, pas une promesse [21]. Ils ne couvrent pas A4.
@@ -173,9 +207,11 @@ Si toutes les décisions sont identiques, nous analyserons ici une limite commun
 
 ## 13. Conclusion
 
-Le protocole compare les deux configurations sur les mêmes fenêtres, avec les mêmes étiquettes et le même comptage. Il ne permet pas encore de dire si le ML améliore, dégrade ou laisse inchangée la détection. Un résultat sans gain sera présenté de la même façon.
+Le protocole compare les deux configurations sur les mêmes fenêtres, avec les mêmes étiquettes et le même comptage.
 
-`[À COMPLÉTER : conclusion chiffrée, limitée aux scénarios testés, T24 et T27]`
+Dans les scénarios testés, le ML améliore la détection des attaques connues : 41 sur 45 au lieu de 34, avec 9 fausses alertes au lieu de 37. Son apport le plus solide est la baisse des fausses alertes, car une règle de plus aurait pu trouver les attaques gagnées.
+
+Il a deux coûts. Il retire 3 alertes justes sur l'ensemble du test, et il n'améliore pas la détection de l'attaque lente. Les règles Wazuh restent donc utiles : elles décident des cas incertains, et leurs alertes restent consultables.
 
 ## Références utilisées
 
