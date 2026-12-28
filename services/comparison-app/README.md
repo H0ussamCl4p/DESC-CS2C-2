@@ -97,15 +97,20 @@ La mention « Données fictives » disparaît seulement si `fictional` vaut `fal
 À lancer une seule fois, après le gel :
 
 ```powershell
-python services/comparison-app/src/build_data.py data/processed data/raw/capture data/processed/app
+mkdir data/raw/evaluation
+copy data/raw/capture/events.jsonl data/raw/evaluation/
+python jobs/ml-pipeline/recount_r3.py data/raw/capture/events.jsonl data/raw/capture/alerts.jsonl 2 data/raw/evaluation/alerts.jsonl
+python services/comparison-app/src/build_data.py data/processed data/raw/evaluation data/processed/app
 $env:COMPARISON_DATA = "$PWD\data\processed\app"
 streamlit run services/comparison-app/src/app.py
 ```
 
+La capture a tourné avec X = 5. `recount_r3.py` recompte donc les alertes R3 avec X = 2, la valeur gelée.
+
 | Dossier | Fichiers attendus |
 |---|---|
 | `data/processed` | `labels_test.csv` et `split.csv`, écrits par `make_labels.py`, `predictions.jsonl`, `thresholds.json`, `model.json` |
-| `data/raw/capture` | `events.jsonl`, `alerts.jsonl` |
+| `data/raw/evaluation` | `events.jsonl`, `alerts.jsonl` |
 
 P2 garde `labels_test.csv` et le donne après le gel. Le programme crée aussi `evidence.jsonl`. Il n'écrit rien si :
 
