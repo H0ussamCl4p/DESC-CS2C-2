@@ -4,6 +4,8 @@ Un seul Wazuh pour cinq personnes, au lieu de cinq installations.
 
 ![Serveur partagé et accès HTTPS](../schemas/serveur.svg)
 
+**État :** serveur supprimé le 31 décembre 2026. Les mesures ci-dessous restent celles de la capture. [Coût et reconstruction](15-exploitation.md).
+
 ## Choix
 
 - **Un seul serveur.** Tout le monde voit les mêmes journaux, et la capture continue si un ordinateur portable s'éteint.

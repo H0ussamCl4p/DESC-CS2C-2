@@ -3,9 +3,9 @@
 - **Haute disponibilité :** le service continue quand une machine tombe en panne.
 - **Scalabilité :** on ajoute des machines quand l'activité augmente.
 
-## Version actuelle
+## Version testée
 
-Tout tourne sur un seul serveur AWS.
+Tout tournait sur un seul serveur AWS.
 
 | Élément | État |
 |---|---|

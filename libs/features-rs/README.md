@@ -2,7 +2,7 @@
 
 Tâches du cahier des charges : T10.
 
-Programme en ligne de commande utilisé par `ml-pipeline` et `detector`. Il calcule `features.csv` comme défini dans [FORMATS.md](../../contracts/FORMATS.md).
+Programme en ligne de commande utilisé pour l'entraînement et le test. Il calcule `features.csv` comme défini dans [FORMATS.md](../../contracts/FORMATS.md).
 
 ![Six requêtes d'un compte pendant une minute deviennent une ligne de douze variables](../../docs/schemas/fenetre.svg)
 
@@ -44,7 +44,7 @@ La construction de l'image lance aussi le test sur l'exemple vérifié à la mai
 
 ## Programme unique
 
-Breck et al. recommandent que les variables aient les mêmes valeurs à l'entraînement et en service, car deux codes différents finissent souvent par diverger ([référence 2](../../docs/references.md)). Ici, le même programme sert aux deux.
+Breck et al. recommandent que les variables aient les mêmes valeurs à l'entraînement et en service, car deux codes différents finissent souvent par diverger ([référence 2](../../docs/references.md)). Ici, Rust calcule les variables de l'entraînement et du test. Le score chaque minute utilise la version Python, vérifiée sur les 163 fenêtres du test : mêmes scores et mêmes décisions.
 
 Sur 50 000 événements, il prend 0,21 s, contre 0,17 s en C++ et 1,34 s en Python. Les trois tiennent le délai d'une minute. Voir [le protocole, les limites et le choix de Rust](bench/README.md).
 

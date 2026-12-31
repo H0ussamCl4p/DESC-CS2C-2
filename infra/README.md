@@ -4,10 +4,10 @@ Périmètre : infrastructure Kubernetes, collecte des journaux et intégration W
 
 ## 1. Architecture générale
 
-Wazuh et le cluster Kubernetes sont déjà déployés sur un serveur AWS partagé. Les membres de l'équipe utilisent cette même infrastructure.
+**État :** le serveur AWS partagé a été supprimé le 31 décembre 2026. Les parties 2, 3, 7 et 9 décrivent son utilisation et restent valables pour un nouveau serveur. Coût, reconstruction et application publique : [exploitation](../docs/rapport/15-exploitation.md).
 
 Il existe deux possibilités :
-- **Serveur partagé :** méthode recommandée pour consulter les résultats et travailler sur les données existantes. Il faut demander un accès au responsable du serveur.
+- **Serveur partagé :** une seule installation pour toute l'équipe, à recréer avec `infra/aws.py`. Il faut demander un accès au responsable du serveur.
 - **Installation locale :** réservée aux tests sur son propre ordinateur, avec Docker Desktop. Elle ne doit pas être confondue avec le serveur partagé.
 
 ## 2. Accéder au serveur partagé
@@ -192,6 +192,6 @@ Ces commandes sont réservées au responsable du serveur. Le serveur consomme de
 
 ## 12. Documentation complémentaire
 
-Pour les choix techniques, les mesures, les tests et les limites de l'infrastructure, consulter :
-
-`docs/rapport/07-infrastructure-partagee.md`
+- [Choix, mesures, contrôles et limites](../docs/rapport/07-infrastructure-partagee.md)
+- [Exploitation, coût et reconstruction](../docs/rapport/15-exploitation.md)
+- [Haute disponibilité et scalabilité](../docs/rapport/12-disponibilite.md)

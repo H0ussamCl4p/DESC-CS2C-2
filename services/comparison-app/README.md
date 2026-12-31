@@ -40,6 +40,8 @@ Le conteneur n'a pas les droits administrateur, ses fichiers sont en lecture seu
 
 `requirements.txt` contient seulement les bibliothèques de l'application, avec les versions du fichier principal.
 
+Pour l'ouvrir sur Internet : [application publique](../../docs/rapport/15-exploitation.md#application-publique).
+
 ## Vue 3D
 
 La page montre l'architecture complète : région AWS, zone, centre de données, machine, cluster Kubernetes, intérieur de Wazuh, ordinateurs de l'équipe.
@@ -53,7 +55,7 @@ La page montre l'architecture complète : région AWS, zone, centre de données,
 - Si Wazuh ne répond pas, la page l'écrit et passe au rejeu.
 - Le mot de passe reste côté Python. Le navigateur reçoit seulement des événements simplifiés, sans adresse IP.
 - Mesuré en direct : événements, alertes, prédictions reçues, délai entre la demande et Wazuh, réponse du cluster et de l'écran Wazuh.
-- Écrit à la main dans `scene/src/nodes.js` : région, zone, type de machine et disque, relevés sur AWS le 28 décembre 2026. À corriger si le serveur est recréé.
+- Écrit à la main dans `scene/src/nodes.js` : région, zone, type de machine et disque, relevés sur AWS le 28 décembre 2026. Ce serveur est supprimé depuis le 31 décembre 2026 : à corriger s'il est recréé.
 - Illustration : le centre de données. AWS ne dit pas quel bâtiment abrite la machine.
 - Les traits pointillés sont le trajet du ML. Un point bleu y passe seulement si une prédiction arrive dans Wazuh.
 
