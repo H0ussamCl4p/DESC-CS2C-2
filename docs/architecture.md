@@ -40,6 +40,8 @@ Exigences SysML. Les codes E1 à E16 viennent du cahier des charges.
 
 ![Serveur partagé et accès HTTPS](schemas/serveur.svg)
 
+Le schéma montre l'installation utilisée du 28 au 31 décembre 2026, supprimée depuis : [état, coût et reconstruction](rapport/15-exploitation.md).
+
 Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accèdent par un lien HTTPS et gardent sur leur ordinateur l'extraction, l'entraînement et Streamlit. Pendant la capture, les scénarios tournent sur le serveur : un ordinateur éteint ne l'interrompt pas. Wazuh lit les prédictions dans un fichier du serveur, envoyé par `publish.py`. Installation et accès : [infra/README.md](../infra/README.md).
 
 | Composant | Type | Reçoit | Produit |
@@ -52,7 +54,7 @@ Wazuh et le cluster kind tournent sur un seul serveur AWS. Les membres y accède
 | `comparison-app` | service | prédictions, étiquettes, alertes | tableau de bord |
 | `features-rs` | programme partagé | événements, droits RBAC | `features.csv` |
 
-`features-rs` n'est pas un service séparé : le même programme est copié dans les deux images, donc les calculs sont identiques à l'entraînement et à la détection.
+`features-rs` n'est pas un service séparé. Il calcule les variables de l'entraînement et du test. Le score chaque minute utilise la version Python : sur les 163 fenêtres du test, elle donne les mêmes scores et les mêmes décisions.
 
 ## Haute disponibilité et scalabilité
 

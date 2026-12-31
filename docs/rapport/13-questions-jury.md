@@ -43,7 +43,7 @@ Précautions :
 
 - Le déclenchement d'une règle Wazuh n'est pas une variable. Le modèle ne recopie donc pas les règles.
 - `new_ip`, `new_user_agent` et `rbac_first_use` ne regardent que le passé.
-- Le même programme sert à l'entraînement et à la détection.
+- Le programme Rust calcule les variables de l'entraînement et du test. Le score chaque minute utilise la version Python, qui donne les mêmes scores sur les 163 fenêtres du test.
 - L'apport des droits RBAC a été mesuré : sur la validation A, la PR-AUC du Random Forest passe de 0,837 à 0,899.
 
 **Réponse courte :** douze variables, choisies d'après les attaques étudiées, calculées par compte et par minute.

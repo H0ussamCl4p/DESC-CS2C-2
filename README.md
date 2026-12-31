@@ -20,6 +20,7 @@ Dans Kubernetes, chaque application utilise un compte de service. Si son jeton e
 | Évaluation sur le test | faite une seule fois, après le gel. Deux calculs séparés donnent les mêmes chiffres |
 | Cas où les décisions diffèrent | [43 cas analysés](docs/rapport/14-cas-differents.md), dont trois avec des captures de Wazuh |
 | Score chaque minute | fait. Essayé en direct sur une seule attaque : alerte ML en 49 secondes |
+| Infrastructure | serveur AWS supprimé le 31 décembre 2026, après la capture et les essais. [Coût et reconstruction](docs/rapport/15-exploitation.md) |
 | Haute disponibilité | [architecture proposée](docs/rapport/12-disponibilite.md), non déployée |
 
 ## Résultats
@@ -42,7 +43,7 @@ Cas d'abus, séquence d'une attaque, décision et exigences : [architecture](doc
 
 ## Démarrage rapide, avec le serveur partagé
 
-Wazuh et le cluster sont déjà en ligne. Il faut Python 3.13, et rien d'autre pour commencer.
+Le serveur partagé du projet a été supprimé le 31 décembre 2026. Cette partie sert si un nouveau serveur est créé. Sinon, passer à [l'installation complète](#installation-complète-depuis-zéro). Il faut Python 3.13.
 
 **1. Préparer Python**, à la racine du dépôt :
 
@@ -95,7 +96,7 @@ python infra/aws.py web
 python infra/aws.py member --name membre1 --address 1.2.3.4
 ```
 
-La dernière commande est à répéter pour chaque membre, avec son adresse à la place de l'exemple. Elle crée `infra/runtime/equipe.env`, à lui envoyer en privé. Arrêt, coût et suppression : [infra/README.md](infra/README.md).
+La dernière commande est à répéter pour chaque membre, avec son adresse à la place de l'exemple. Elle crée `infra/runtime/equipe.env`, à lui envoyer en privé. Arrêt et suppression : [infra/README.md](infra/README.md). Coût : [environ 2,77 $ par jour](docs/rapport/15-exploitation.md#coût).
 
 ## Refaire chaque étape
 
@@ -225,11 +226,11 @@ Ces tests ne demandent ni Docker, ni accès à Wazuh. La construction de l'image
 
 ## Haute disponibilité et scalabilité
 
-La version actuelle tourne sur un seul serveur, avec redémarrage automatique des conteneurs. L'architecture proposée ajoute des copies dans trois zones AWS. Elle n'est pas encore déployée.
+La version testée tournait sur un seul serveur, avec redémarrage automatique des conteneurs. L'architecture proposée ajoute des copies dans trois zones AWS. Elle n'est pas encore déployée.
 
 ![Trois zones AWS avec des copies de Kubernetes, Wazuh et Streamlit](docs/schemas/disponibilite.svg)
 
-| Partie | Aujourd'hui | Haute disponibilité | Scalabilité |
+| Partie | Version testée | Haute disponibilité | Scalabilité |
 |---|---|---|---|
 | Kubernetes | un nœud | trois nœuds de contrôle | ajouter des nœuds |
 | Serveur Wazuh | un | un nœud maître et deux nœuds de travail | ajouter des nœuds de travail |

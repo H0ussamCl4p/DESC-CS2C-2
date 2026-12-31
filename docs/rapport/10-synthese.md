@@ -99,7 +99,7 @@ Chaque fenêtre devient une ligne de douze variables.
 
 RBAC est le système de droits de Kubernetes. L'idée d'utiliser ces droits vient de JANUS [1], dont le gain n'est pas transposable à notre projet. Nous avons donc mesuré leur effet sur la validation A : avec le Random Forest, la PR-AUC passe de 0,837 sans elles à 0,899 avec elles.
 
-Le même programme sert à l'entraînement et à la détection, pour obtenir les mêmes valeurs [2]. Le déclenchement d'une règle Wazuh n'est jamais une variable.
+Les valeurs doivent être les mêmes à l'entraînement et à la détection [2]. Le programme Rust calcule les variables de l'entraînement et du test. Le score chaque minute utilise la version Python, qui donne les mêmes scores sur les 163 fenêtres du test. Le déclenchement d'une règle Wazuh n'est jamais une variable.
 
 Deux modèles ont été comparés sur les mêmes données. La **régression logistique** combine les variables avec des poids. **Random Forest** fait voter plusieurs arbres de décision.
 
